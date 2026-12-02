@@ -158,7 +158,10 @@
 <header>
   <div class="title-wrap">
     <span class="pill">PSC-96</span>
-    <h1>Concept × Frontic</h1>
+    <div>
+      <h1>Concept × Frontic</h1>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">Modeled on <b>Concept</b> by Alain Rivollet &amp; Gaëtan Beaujannot (Repos Production, 2013) &amp; David Lewis's signaling games (1969)</div>
+    </div>
   </div>
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="you">🎴 You → AI</button>
@@ -4002,8 +4005,9 @@ const GLYPH = {
   }
   function viewAbout() {
     const au = C.barrierAudit ? C.barrierAudit() : { concepts: C.NAMES.length, identicalSets: 0, avgJaccard: 0.53 };
-    $("#stage").innerHTML = '<div class="panel"><h2>ℹ️ About PSC-96 &amp; Anti-Cheat Information Barrier</h2>' +
-      '<p class="muted">A zero-speech signalling game inspired by <b>Concept</b> (Repos Production / Asmodee). A sender may only place icons from a fixed 118-icon board: the first slot is the <b>?</b> main concept, further slots are <b>!</b> sub-concepts, and the first icon of each slot is its head with the rest as modifiers. A receiver decodes the packet. It is the same Frontic grammar used by <code>bin/psc_concept_frontic_trace.py</code>:</p>' +
+    $("#stage").innerHTML = '<div class="panel"><h2>ℹ️ About PSC-96, Credits &amp; Anti-Cheat Information Barrier</h2>' +
+      '<p class="muted"><b>Prior Work &amp; Credits:</b> The hierarchical <code>?</code> main-concept + <code>!</code> sub-concept + modifier icon communication mechanic in PSC-96 is modeled directly on the tabletop board game <b>Concept</b>, designed by <b>Alain Rivollet</b> and <b>Gaëtan Beaujannot</b> and published by <b>Repos Production</b> (Asmodee, 2013). The formal coordination framing builds on <b>David K. Lewis</b>, <i>Convention: A Philosophical Study</i> (Harvard University Press, 1969), and post-episode prototype updates adapt <b>Teuvo Kohonen</b>\'s Learning Vector Quantization (<i>LVQ</i>, 1988). PSC-96 is an independent, non-commercial research benchmark using original text categories and Unicode glyphs, and is not affiliated with or endorsed by Repos Production or Asmodee.</p>' +
+      '<p class="muted">A sender may only place icons from a fixed 118-icon board: the first slot is the <b>?</b> main concept, further slots are <b>!</b> sub-concepts, and the first icon of each slot is its head with the rest as modifiers. A receiver decodes the packet using the Frontic grammar from <code>bin/psc_concept_frontic_trace.py</code>:</p>' +
       '<code class="wire">?CODE[FILTER,PROBABILITY,SMALL] | !1:MATH[HASH,FAST,MEMORY] | !2:RULE[ZERO,BOUNDARY,SEARCH]</code>' +
       '<p class="muted"><b>🔒 Anti-Cheat Epistemic Barrier (Blind Asymmetric Minds):</b> The Guesser AI (<code>DEC_KB</code>) does <b>not</b> possess the Clue-Giver AI’s clue script (<code>LEX</code>) and never receives <code>target</code>. Live audit across <b>' + au.concepts + '</b> concepts: <b>' + au.identicalSets + '/' + au.concepts + '</b> identical icon sets, average Jaccard overlap <b>' + Math.round(au.avgJaccard * 1000) / 10 + '%</b>, zero Encoder slot-position tags (<code>P0/S1/S2</code>), spoken-guess-only tabletop feedback, wire-only LVQ learning, and zero candidate list in live Port 9090 prompts.</p>' +
       '<p class="muted"><b>Honest limits:</b> the symbolic micro-card decoder scores over its independent world-knowledge vocabulary (' + C.NAMES.length + ' concepts), and modifier-only noise never touches head icons — enable “+heads” for the harsher channel. The live-swarm button sends ONLY the Frontic wire packet (no candidate list) to Port 9090 as open-vocabulary inference.</p>' +

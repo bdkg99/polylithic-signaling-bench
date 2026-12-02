@@ -7,6 +7,18 @@ Reference benchmark and client-side simulator for **non-verbal Lewis signaling a
 
 ---
 
+## Prior Work & Attribution
+
+This benchmark builds directly upon foundational work in tabletop game design, philosophy of language, and prototype learning:
+
+* **Tabletop Icon Grammar:** Modeled on the board game ***Concept***, designed by **Alain Rivollet** and **Gaëtan Beaujannot** and published by **Repos Production** (Asmodee, 2013), which introduced non-verbal communication via a hierarchical `?` main-concept marker, `!` sub-concept markers, and modifier icons. *(`polylithic-signaling-bench` is an independent, non-commercial research benchmark using original text categories and Unicode glyphs, unaffiliated with Repos Production or Asmodee.)*
+* **Signaling Games:** Formal coordination framing follows **David K. Lewis**, *Convention: A Philosophical Study* (Harvard University Press, 1969).
+* **Prototype Adaptation:** Wire-only post-episode boundary updates adapt **Teuvo Kohonen**'s Learning Vector Quantization (*LVQ*, 1988).
+
+**Specific contributions of this repository:** (1) Constructing a 990-concept disjoint-ontology benchmark (`0 / 990` shared scripts, `53.04%` mean Jaccard overlap) with an automated anti-cheat barrier audit; (2) characterizing the `3.82%` shifted-root failure cliff when agents disagree on top-level ontological types; and (3) combining intra-episode pragmatic `?`-category pivoting with wire-only LVQ across quantized hardware profiles (`72.32% → 96.16%`).
+
+---
+
 ## Problem Statement
 
 When two modular AI agents maintain separate internal concept representations (`0 / 990` shared clue tables, `53.04%` mean feature Jaccard overlap), can they reliably identify **990 open-domain concepts** (science, computing, history, everyday objects, and idioms) over a restricted channel of **118 fixed non-verbal board-game symbols** with zero natural language?

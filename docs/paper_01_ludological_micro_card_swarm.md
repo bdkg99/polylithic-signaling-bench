@@ -146,3 +146,9 @@ Intra-episode `?`-pivoting immediately rescues **71.37%** of shifted-head concep
 ## 7. Conclusion
 
 The Ludological Micro-Card Swarm establishes a new architectural paradigm for low-power, heterogeneous edge supercomputing. By combining modular 2-bit tensor slices, symbolic DCG grammars, deterministic card mucking, and blind zero-speech Lewis-signaling convention alignment (`PSC-96`), the PSC achieves state-of-the-art agility, epistemic transparency, and cross-agent synergy with zero monolithic autoregressive overhead.
+
+---
+
+## 8. Acknowledgments & Prior Work
+
+The hierarchical `?` main-concept and `!` sub-concept non-verbal signaling grammar in `PSC-96` is modeled directly on the tabletop board game ***Concept***, designed by **Alain Rivollet** and **Gaëtan Beaujannot** and published by **Repos Production** (Asmodee, 2013). Our formal signaling-game formulation builds upon **David K. Lewis**, *Convention: A Philosophical Study* (Harvard University Press, 1969), and our bounded wire-only prototype adaptation draws on **Teuvo Kohonen**'s Learning Vector Quantization (*LVQ*, 1988). `PSC-96` is an independent, non-commercial research benchmark using original text categories and standard Unicode glyphs, and is not affiliated with or endorsed by Repos Production or Asmodee.
