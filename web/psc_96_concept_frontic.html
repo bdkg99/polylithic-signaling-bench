@@ -6,173 +6,328 @@
 <title>PSC-96 — Concept × Frontic Silent Icon Protocol</title>
 <style>
   :root {
-    --bg: #060a10; --panel: #0e1521; --panel2: #141e2e; --border: #233248;
-    --text: #e6eef8; --muted: #8ea3be; --cyan: #38e8ff; --green: #34d399;
-    --amber: #fbbf24; --red: #f43f5e; --violet: #a78bfa; --pink: #f472b6;
+    --bg: #ebdcb8; --panel: #f5ebd0; --panel2: #e3d2af; --border: #b89868;
+    --text: #281a10; --muted: #6b4a2e; --cyan: #1f6e8c; --green: #2e7d32;
+    --amber: #8c5826; --red: #8b261d; --violet: #8a268c; --pink: #c2410c;
+    --chip-bg: #f5ebd0; --wire-bg: #e8d09c; --track-bg: #d9c498;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   }
+  html[data-theme="midnight"] {
+    --bg: #18110b; --panel: #241910; --panel2: #2f2115; --border: #5a422c;
+    --text: #f5ebd0; --muted: #c7b08a; --cyan: #e88466; --green: #4ca94b;
+    --amber: #f3b562; --red: #e05d4d; --violet: #c084fc; --pink: #f472b6;
+    --chip-bg: #1e150d; --wire-bg: #160f09; --track-bg: #1a120b;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: radial-gradient(circle at 20% 0%, #101b2e 0%, var(--bg) 62%);
+    background: var(--bg);
     color: var(--text); font-family: var(--sans); min-height: 100vh;
-    padding: 5px 9px 8px; font-size: 13.5px;
+    padding: 0 8px 6px; font-size: 12.5px;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-    .layout { flex: 1; min-height: 0; }
-    #stage, #boardPanel { max-height: 100%; overflow-y: auto; }
+    .layout { flex: 1; min-height: 0; align-items: stretch; }
+    #leftRail, #centerTable, #rightRail { height: 100%; max-height: 100%; overflow-y: auto; }
   }
-  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 6px 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border); margin-bottom: 5px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 4px 8px; padding: 4px 10px; margin: 0 -8px 5px;
+    background: var(--panel); border-bottom: 2px solid var(--border);
+    box-shadow: 0 1px 3px rgba(15,23,42,.05);
+  }
   .title-wrap { display: flex; align-items: center; gap: 7px; }
-  .pill { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-weight: 800;
-    font-size: .66rem; letter-spacing: .05em; padding: 2px 7px; border-radius: 5px; }
-  h1 { font-size: .95rem; font-weight: 700; color: #f8fafc; line-height: 1.15; }
-  .subtitle { font-size: .68rem; color: var(--muted); display: none; }
+  .pill { background: linear-gradient(135deg, #8c5826, #e88466); color: #f5ebd0; font-weight: 800;
+    font-size: .62rem; letter-spacing: .04em; padding: 2px 6px; border-radius: 5px; }
+  h1 { font-size: .86rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+  .hdr-prog { font-size: .66rem; color: var(--muted); font-family: var(--mono); }
+  .subtitle { font-size: .65rem; color: var(--muted); display: none; }
   .btn { background: var(--panel2); border: 1px solid var(--border); color: var(--text);
-    padding: 3px 8px; border-radius: 6px; font-size: .74rem; cursor: pointer; text-decoration: none;
-    display: inline-flex; align-items: center; gap: 4px; min-height: 25px; line-height: 1.15; }
+    padding: 2px 7px; border-radius: 6px; font-size: .70rem; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 3px; min-height: 23px; line-height: 1.1; font-weight: 500; }
   .btn:hover { border-color: var(--cyan); }
-  .btn.primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; font-weight: 700; }
-  .btn.good { border-color: var(--green); color: var(--green); }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .controls { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-    padding: 4px 9px; margin-bottom: 6px; }
-  .controls label { font-size: .72rem; color: var(--muted); display: flex; align-items: center; gap: 4px; }
-  .controls input[type=range] { width: 96px; height: 14px; }
-  .controls input[type=number] { width: 56px; background: var(--panel2); border: 1px solid var(--border);
-    color: var(--text); border-radius: 5px; padding: 2px 5px; font-size: .72rem; }
-  .stats { margin-left: auto; font-family: var(--mono); font-size: .70rem; color: var(--muted); }
-  .tabs { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
-  .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 4px 9px;
-    border-radius: 6px; cursor: pointer; font-size: .76rem; min-height: 26px; }
+  .btn.primary { background: linear-gradient(135deg, #8c5826, #e88466); color: #f5ebd0; border-color: transparent; font-weight: 700; }
+  .btn.good { border-color: var(--green); color: var(--green); font-weight: 600; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .theme-switch {
+    display: inline-flex; align-items: center; gap: 4px; background: var(--panel2);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 7px; cursor: pointer; font-size: .70rem; color: var(--text);
+  }
+  .controls { display: none; flex-wrap: wrap; gap: 4px 8px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 8px; margin-bottom: 5px; }
+  .controls.open { display: flex; }
+  .controls label { font-size: .68rem; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+  .controls input[type=range] { width: 74px; height: 12px; }
+  .controls input[type=number] { width: 48px; background: var(--panel2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 4px; padding: 1px 4px; font-size: .68rem; }
+  .stats { margin-left: auto; font-family: var(--mono); font-size: .66rem; color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+  .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 3px 8px;
+    border-radius: 6px; cursor: pointer; font-size: .71rem; min-height: 23px; font-weight: 500; }
   .tab.active { background: var(--panel2); border-color: var(--cyan); color: var(--text); font-weight: 700; }
-  .layout { display: grid; grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); gap: 8px; align-items: start; }
+  /* 3-Column Tabletop Spectator Layout */
+  .layout { display: grid; grid-template-columns: 192px minmax(0, 1fr) 268px; gap: 8px; align-items: start; }
   .layout.single { grid-template-columns: minmax(0, 1fr); }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; margin-bottom: 6px; }
-  .panel h2 { font-size: .83rem; margin-bottom: 4px; color: #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .muted { color: var(--muted); font-size: .72rem; line-height: 1.3; }
-  .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 4px 0; }
+  #leftRail, #centerTable, #rightRail { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .layout.single #leftRail, .layout.single #centerTable { display: none; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; margin-bottom: 0; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .panel h2 { font-size: .77rem; margin-bottom: 3px; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .muted { color: var(--muted); font-size: .68rem; line-height: 1.25; }
+  .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 3px 0; }
   select { background: var(--panel2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 6px; padding: 3px 6px; font-size: .74rem; min-height: 25px; max-width: 260px; }
-  .banner { background: #0b2a3a; border: 1px solid var(--cyan); border-radius: 7px; padding: 4px 9px; margin: 4px 0; font-size: .80rem; }
-  .banner b { color: var(--cyan); font-size: .92rem; }
-  .slot { border: 1px dashed var(--border); border-radius: 7px; padding: 4px 7px; margin: 4px 0; cursor: pointer; background: var(--panel2); }
-  .slot.active { border: 1px solid var(--cyan); box-shadow: 0 0 0 1px #0e7490 inset; }
-  .slot .lab { font-family: var(--mono); font-size: .66rem; color: var(--muted); margin-bottom: 2px; }
-  .slot.main .lab { color: var(--amber); }
-  .chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 26px; align-items: center; }
-  .chip { display: inline-flex; align-items: center; gap: 3px; border-radius: 6px; padding: 2px 6px;
-    background: #0b1220; border: 1px solid var(--border); color: var(--text); font-size: .70rem; cursor: pointer; }
-  .chip.head { border-color: var(--amber); font-weight: 700; }
-  .chip .g { font-size: .96rem; line-height: 1; }
-  .placeholder { color: var(--muted); font-size: .71rem; font-style: italic; }
-  .bars { margin-top: 3px; }
-  .bar { display: grid; grid-template-columns: 148px 1fr 46px; gap: 6px; align-items: center; margin: 2px 0; font-size: .72rem; }
-  .bar .track { height: 9px; background: #0b1220; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
-  .bar .fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #6366f1); transition: width .24s ease; }
-  .bar.target .fill { background: linear-gradient(90deg, #34d399, #10b981); }
-  .bar .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar .pc { font-family: var(--mono); text-align: right; color: var(--muted); font-size: .69rem; }
-  code.wire { display: block; font-family: var(--mono); font-size: .68rem; color: var(--cyan); background: #08111d;
-    border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; margin: 3px 0; word-break: break-all; }
-  .msg { margin-top: 4px; padding: 5px 8px; border-radius: 6px; font-size: .76rem; line-height: 1.32; }
-  .msg.ok { background: #062a1e; border: 1px solid var(--green); }
-  .msg.bad { background: #2a0a14; border: 1px solid var(--red); }
-  .msg.info { background: #0b1d33; border: 1px solid var(--border); }
+    border-radius: 5px; padding: 2px 5px; font-size: .69rem; min-height: 22px; max-width: 210px; }
+  .banner { background: var(--panel2); border: 1px solid var(--cyan); border-radius: 6px; padding: 3px 7px; margin: 3px 0; font-size: .74rem; }
+  .banner b { color: var(--cyan); font-size: .84rem; }
+  .slot { border: 1px dashed var(--border); border-radius: 6px; padding: 3px 6px; margin: 3px 0; cursor: pointer; background: var(--panel2); }
+  .slot.active { border: 1px solid var(--cyan); box-shadow: 0 0 0 1px rgba(2,132,199,.25) inset; }
+  .slot .lab { font-family: var(--mono); font-size: .62rem; color: var(--muted); margin-bottom: 1px; }
+  .slot.main .lab { color: var(--green); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 3px; border-radius: 5px; padding: 1px 5px;
+    background: var(--chip-bg); border: 1px solid var(--border); color: var(--text); font-size: .66rem; cursor: pointer; }
+  .chip.head { border-color: var(--green); font-weight: 700; }
+  .chip .g { font-size: .86rem; line-height: 1; }
+  .placeholder { color: var(--muted); font-size: .67rem; font-style: italic; }
+  .bars { margin-top: 2px; }
+  .bar { display: grid; grid-template-columns: 165px 1fr 44px; gap: 6px; align-items: center; margin: 2px 0; font-size: .70rem; }
+  .bar .track { height: 7px; background: var(--track-bg); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+  .bar .fill { height: 100%; background: linear-gradient(90deg, #0284c7, #6366f1); transition: width .24s ease; }
+  .bar.target .fill { background: linear-gradient(90deg, #16a34a, #10b981); }
+  .bar .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .bar .pc { font-family: var(--mono); text-align: right; color: var(--muted); font-size: .63rem; }
+  code.wire { display: block; font-family: var(--mono); font-size: .63rem; color: var(--cyan); background: var(--wire-bg);
+    border: 1px solid var(--border); border-radius: 5px; padding: 2px 5px; margin: 2px 0; word-break: break-all; }
+  .msg { margin-top: 3px; padding: 4px 7px; border-radius: 6px; font-size: .71rem; line-height: 1.25; }
+  .msg.ok { background: rgba(22,163,74,.12); border: 1px solid var(--green); }
+  .msg.bad { background: rgba(220,38,38,.10); border: 1px solid var(--red); }
+  .msg.info { background: var(--panel2); border: 1px solid var(--border); }
   .search { width: 100%; margin-bottom: 4px; background: var(--panel2); border: 1px solid var(--border);
-    color: var(--text); border-radius: 6px; padding: 4px 8px; font-size: .75rem; }
-  /* Ultra-compact 118-tile single-page board (default) + optional zoomed mode (.board-large) */
-  #boardPanel { margin-bottom: 0; padding: 6px 8px; }
-  .cat { margin: 3px 0 2px; font-size: .60rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; line-height: 1.1; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 2.5px; }
-  .tile { position: relative; background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; color: var(--text);
-    padding: 2px 1px 1px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 32px; transition: transform .15s ease, box-shadow .18s ease, border-color .18s ease; }
-  #boardPanel.board-large .grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 5px; }
-  #boardPanel.board-large .tile { min-height: 54px; padding: 5px 2px 4px; border-radius: 8px; gap: 2px; }
-  #boardPanel.board-large .tile .g { font-size: 1.4rem; }
-  #boardPanel.board-large .tile .l { font-size: .56rem; white-space: normal; }
+    color: var(--text); border-radius: 6px; padding: 3px 7px; font-size: .70rem; }
+
+  /* Left Guesses Column (BGA/Concept Tabletop Style) */
+  .left-counter-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+  .left-counter-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .80rem; margin-bottom: 5px; }
+  .secret-mask-pill {
+    width: 100%; text-align: center; font-weight: 700; font-size: .78rem; padding: 5px 6px;
+    background: var(--panel2); border: 1.5px solid var(--text); border-radius: 6px; cursor: pointer; color: var(--text);
+  }
+  .guesses-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; flex: 1; min-height: 220px; overflow: hidden; }
+  .guesses-hdr { text-align: center; font-weight: 800; font-size: .78rem; padding: 5px 6px; border-bottom: 1px solid var(--border); background: var(--panel2); }
+  .guesses-sub { font-size: .63rem; color: var(--muted); padding: 3px 7px; border-bottom: 1px solid var(--border); }
+  .guesses-stream { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .g-row { padding: 4px 7px; border-bottom: 1px solid var(--border); font-size: .70rem; line-height: 1.22; }
+  .g-row.hit { background: rgba(22,163,74,.13); font-weight: 700; }
+  .g-who { font-weight: 800; font-size: .67rem; display: flex; justify-content: space-between; align-items: center; }
+  .g-word { color: var(--text); word-break: break-word; }
+
+  /* Center Tabletop Banner + White Clue Staging Mat */
+  .table-top-banner { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; text-align: center; }
+  .table-top-title { font-weight: 800; font-size: .84rem; color: var(--text); }
+  .table-top-sub { font-size: .70rem; color: #1d4ed8; cursor: pointer; margin-top: 1px; display: inline-block; font-weight: 600; }
+  html[data-theme="midnight"] .table-top-sub { color: var(--cyan); }
+  .clue-mat {
+    position: relative; background: var(--panel); border: 1px solid var(--border); border-radius: 9px;
+    min-height: 106px; padding: 8px 40px 8px 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 1px 3px rgba(15,23,42,.03);
+  }
+  .mat-eye-btn {
+    position: absolute; top: 7px; right: 8px; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 2px 7px; font-size: .70rem; cursor: pointer; color: var(--text);
+  }
+  .mat-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .mat-tile {
+    position: relative; width: 40px; height: 40px; border-radius: 8px;
+    border: 2px solid #94a3b8; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 2px 5px rgba(15,23,42,.12); background: linear-gradient(145deg, #ffffff, #e2e8f0);
+  }
+  html[data-theme="midnight"] .mat-tile { background: linear-gradient(145deg, #1e293b, #0f172a); border-color: #475569; }
+  .mat-tile .mg { font-size: 1.25rem; line-height: 1; }
+  .mat-tile .ml {
+    display: none; position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+    background: var(--text); color: var(--panel); font-size: .60rem; font-weight: 700; text-transform: capitalize;
+    padding: 2px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 20;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+  .mat-tile:hover .ml { display: block; }
+  .mat-marker {
+    position: absolute; bottom: -5px; right: -6px; font-weight: 900; font-family: var(--sans);
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.35);
+  }
+  .mat-marker.pawn { width: 20px; height: 22px; border-radius: 50% 50% 4px 4px; font-size: .82rem; color: #fff; border: 1.5px solid #fff; }
+  .mat-marker.cube { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid #fff; font-size: 0; }
+  .m-green { background: #16a34a; }
+  .m-blue { background: #2563eb; }
+  .m-red { background: #dc2626; }
+  .m-amber { background: #d97706; }
+  .mat-empty { color: var(--muted); font-size: .75rem; font-style: italic; }
+
+  /* Multi-Column Paired-Tile 118-Icon Board (Concept Sheet Layout) */
+  #boardPanel { position: relative; margin-bottom: 0; padding: 6px 8px; flex: 1; }
+  .board-sheet { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+  .board-hypo-slot { margin-top: 6px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel2); }
+  .left-tiles-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 5px; align-items: start; }
+  @media (max-width: 1180px) { .board-sheet { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .bcol { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .cat { margin: 0 0 2px; font-size: .56rem; letter-spacing: .05em; text-transform: uppercase; font-weight: 800; text-align: center; color: var(--muted); }
+  .pair-pill {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 2px 3px;
+  }
+  .bcol.colors-col .pair-pill { grid-template-columns: minmax(0, 1fr); background: transparent; border: none; padding: 1px 0; }
+  .tile {
+    position: relative; border: 1.5px solid #b8c4d4; border-radius: 6px; color: #0f172a;
+    padding: 1px 1px 1px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 31px; transition: transform .14s ease, box-shadow .16s ease, border-color .16s ease;
+    background: linear-gradient(160deg, #ffffff 0%, #e6eef8 100%);
+  }
+  .tile[data-cat="ENTITY_TYPE"] { background: linear-gradient(160deg, #fffbeb 0%, #fde68a 100%); border-color: #d9b85c; }
+  .tile[data-cat="ATTRIBUTES"] { background: linear-gradient(160deg, #f0f9ff 0%, #bae6fd 100%); border-color: #7cc4e8; }
+  .tile[data-cat="ACTIONS_PROCESSES"] { background: linear-gradient(160deg, #ecfdf5 0%, #a7f3d0 100%); border-color: #6ee7b7; }
+  .tile[data-cat="DOMAINS_CONTEXT"] { background: linear-gradient(160deg, #f5f3ff 0%, #ddd6fe 100%); border-color: #b4a5f8; }
+  .tile[data-cat="RELATIONS_STATES"] { background: linear-gradient(160deg, #fdf2f8 0%, #fbcfe8 100%); border-color: #f0a3ce; }
+  html[data-theme="midnight"] .tile { color: #f8fafc; background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%); border-color: #334155; }
+  #boardPanel.board-large .tile { min-height: 50px; }
+  #boardPanel.board-large .tile .g { font-size: 1.35rem; }
   .tile:hover { border-color: var(--cyan); transform: translateY(-1px); z-index: 2; }
-  .tile.lit-main { border-color: var(--amber) !important; box-shadow: 0 0 9px rgba(251,191,36,.5); background: #231c09; transform: scale(1.05); z-index: 3; }
-  .tile.lit-sub1 { border-color: var(--cyan) !important; box-shadow: 0 0 8px rgba(56,232,255,.45); background: #082330; z-index: 2; }
-  .tile.lit-sub2 { border-color: var(--pink) !important; box-shadow: 0 0 8px rgba(244,114,182,.45); background: #280d20; z-index: 2; }
-  .tile.lit-sub3 { border-color: var(--green) !important; box-shadow: 0 0 8px rgba(52,211,153,.5); background: #07261c; z-index: 2; }
+  .tile.lit-main { border: 2px solid #16a34a !important; box-shadow: 0 0 0 2px rgba(22,163,74,.28); transform: scale(1.04); z-index: 3; }
+  .tile.lit-sub1 { border: 2px solid #2563eb !important; box-shadow: 0 0 0 2px rgba(37,99,235,.26); z-index: 2; }
+  .tile.lit-sub2 { border: 2px solid #dc2626 !important; box-shadow: 0 0 0 2px rgba(220,38,38,.26); z-index: 2; }
+  .tile.lit-sub3 { border: 2px solid #d97706 !important; box-shadow: 0 0 0 2px rgba(217,119,6,.26); z-index: 2; }
   .tile.lit-now { animation: pulseTile .45s ease; z-index: 4; }
-  .tile .tbadge { position: absolute; top: -4px; right: -4px; font-family: var(--mono); font-size: .54rem; font-weight: 800;
-    padding: 0 4px; border-radius: 999px; background: var(--amber); color: #060a10; pointer-events: none; line-height: 1.25; }
-  .tile.lit-sub1 .tbadge { background: var(--cyan); }
-  .tile.lit-sub2 .tbadge { background: var(--pink); }
-  .tile.lit-sub3 .tbadge { background: var(--green); }
-  @keyframes pulseTile { 0% { transform: scale(1.22); } 100% { transform: scale(1.05); } }
-  .feed { max-height: 132px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding: 4px;
-    background: #08111d; border: 1px solid var(--border); border-radius: 6px; margin-top: 4px; font-size: .72rem; }
-  .feed-item { padding: 3px 6px; border-radius: 5px; background: var(--panel2); border-left: 3px solid var(--border); line-height: 1.25; }
-  .feed-item.enc { border-left-color: var(--amber); }
-  .feed-item.dec { border-left-color: var(--cyan); }
-  .feed-item.adapt { border-left-color: var(--green); background: #07241b; }
-  .feed-item.win { border-left-color: var(--green); background: #062a1e; font-weight: 600; }
-  .feed-item.noise { border-left-color: var(--red); background: #260c15; }
-  .tile .g { font-size: .96rem; line-height: 1.02; }
-  .tile .l { font-size: .46rem; color: var(--muted); letter-spacing: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.05; }
+  .tile .tbadge {
+    position: absolute; bottom: -4px; right: -5px; font-family: var(--sans); font-size: .60rem; font-weight: 900;
+    min-width: 15px; height: 15px; padding: 0 3px; border-radius: 4px; background: #16a34a; color: #fff;
+    border: 1.5px solid #fff; pointer-events: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+  .tile.lit-sub1 .tbadge { background: #2563eb; }
+  .tile.lit-sub2 .tbadge { background: #dc2626; }
+  .tile.lit-sub3 .tbadge { background: #d97706; }
+  @keyframes pulseTile { 0% { transform: scale(1.20); } 100% { transform: scale(1.04); } }
+  .tile .g { font-size: 1.05rem; line-height: 1.0; }
+  .tile .l {
+    display: none; position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+    background: var(--text); color: var(--panel); font-size: .60rem; font-weight: 700; text-transform: capitalize;
+    padding: 2px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 20;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+  .tile:hover .l { display: block; }
+  html[data-theme="midnight"] .tile .l { color: #cbd5e1; }
   .tile.hidden { display: none; }
+
+  /* Right Spectator & Player Seat Cards */
+  .spec-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; display: flex; align-items: center; justify-content: space-between; }
+  .seat-card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 8px; padding: 5px 7px; margin: 4px 0;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .seat-card.giver { border-left: 4px solid #16a34a; }
+  .seat-card.guesser { border-left: 4px solid #2563eb; }
+  .seat-top { display: flex; align-items: center; gap: 6px; }
+  .seat-avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .80rem; flex-shrink: 0; color: #fff; font-weight: 800; }
+  .seat-top select { flex: 1; min-width: 0; max-width: 100%; font-weight: 700; }
+  .feed { max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding: 4px;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; margin-top: 3px; font-size: .68rem; }
+  .feed-item { padding: 3px 6px; border-radius: 4px; background: var(--panel); border-left: 3px solid var(--border); line-height: 1.22; }
+  .feed-item.enc { border-left-color: #16a34a; }
+  .feed-item.dec { border-left-color: #2563eb; }
+  .feed-item.adapt { border-left-color: #d97706; }
+  .feed-item.win { border-left-color: #16a34a; background: rgba(22,163,74,.10); font-weight: 600; }
+  .feed-item.noise { border-left-color: var(--red); background: rgba(220,38,38,.08); }
   .guessgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(134px, 1fr)); gap: 4px; margin-top: 5px; max-height: 290px; overflow-y: auto; padding-right: 3px; }
   .guess { text-align: left; }
   .guess.hidden { display: none; }
-  .guess.wrong { border-color: var(--red); color: #fda4af; text-decoration: line-through; opacity: .6; }
-  .tcard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; background: #091322; border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; margin: 4px 0; }
-  .tcol h3 { font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
-  .tchoice { display: block; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 3px 6px; margin-bottom: 2px; font-size: .72rem; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .guess.wrong { border-color: var(--red); color: var(--red); text-decoration: line-through; opacity: .6; }
+  .tcard { display: flex; flex-direction: column; gap: 3px; background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; margin: 4px 0; }
+  .tcol { display: flex; flex-direction: column; gap: 2px; }
+  .tcol h3 { font-size: .60rem; letter-spacing: .05em; text-transform: uppercase; margin: 2px 0 1px; }
+  .tchoice { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 3px 7px; font-size: .71rem; cursor: pointer; }
   .tchoice:hover { border-color: var(--cyan); }
-  .tchoice.picked { border-color: var(--amber); background: #231c09; font-weight: 700; }
+  .tchoice.picked { border-color: var(--amber); background: rgba(217,119,6,.12); font-weight: 700; }
   @media (max-width: 680px) { .tcard { grid-template-columns: minmax(0, 1fr); } }
-  .cluerow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 3px 0; padding: 3px 6px; border-radius: 6px; background: var(--panel2); }
-  .cluerow .lab { font-family: var(--mono); font-size: .70rem; color: var(--amber); min-width: 22px; }
-  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  @media (max-width: 1100px) { .steps { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }
-  .duel-pickers { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: stretch; margin: 4px 0; }
-  .ai-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; display: flex; flex-direction: column; gap: 2px; }
-  .ai-card select { width: 100%; max-width: 100%; }
-  .ai-hw { font-family: var(--mono); font-size: .65rem; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
-  .kpi { background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; }
-  .kpi b { display: block; font-size: 1.05rem; color: var(--cyan); font-family: var(--mono); }
-  svg text { fill: #9fb2cc; font-size: 10px; font-family: var(--sans); }
-  table.tbl { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: .69rem; margin-top: 5px; }
-  table.tbl th, table.tbl td { border-bottom: 1px solid var(--border); padding: 3px 5px; text-align: right; }
+  .cluerow { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: 2px 0; padding: 2px 5px; border-radius: 5px; background: var(--panel2); }
+  .cluerow .lab { font-family: var(--mono); font-size: .66rem; color: var(--green); font-weight: 700; min-width: 20px; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  @media (max-width: 1200px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+  .duel-pickers { display: flex; flex-direction: column; gap: 4px; margin: 3px 0; }
+  .ai-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; display: flex; flex-direction: column; gap: 2px; }
+  .ai-card-top { display: flex; align-items: center; gap: 5px; }
+  .ai-card-top select { flex: 1; min-width: 0; max-width: 100%; font-weight: 700; }
+  .ai-hw { font-family: var(--mono); font-size: .60rem; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 4px 0; }
+  .kpi { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+  .kpi b { display: block; font-size: .95rem; color: var(--cyan); font-family: var(--mono); }
+  svg text { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
+  table.tbl { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: .66rem; margin-top: 4px; }
+  table.tbl th, table.tbl td { border-bottom: 1px solid var(--border); padding: 2px 4px; text-align: right; }
   table.tbl th:first-child, table.tbl td:first-child { text-align: left; }
-  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: .69rem; margin: 3px 0; }
-  .legend i { display: inline-block; width: 12px; height: 3px; margin-right: 5px; vertical-align: middle; }
-  @media (max-width: 899px) {
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: .66rem; margin: 2px 0; }
+  .legend i { display: inline-block; width: 12px; height: 3px; margin-right: 4px; vertical-align: middle; }
+  .guide-strip {
+    background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+    border-radius: 7px; padding: 4px 8px; font-size: .67rem; line-height: 1.25;
+  }
+  .guide-strip.collapsed { display: none; }
+  .guide-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+  .guide-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); flex: 1; min-width: 0; }
+  .guide-summary b { color: var(--cyan); }
+  .guide-actions { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .guide-mini-btn {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text); border-radius: 4px;
+    padding: 1px 6px; font-size: .62rem; cursor: pointer; line-height: 1.25;
+  }
+  .guide-mini-btn:hover { border-color: var(--cyan); }
+  .guide-details {
+    display: none; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px;
+    margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--border);
+  }
+  .guide-strip.expanded .guide-details { display: grid; }
+  .guide-col-title {
+    font-size: .59rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 1px; display: flex; align-items: center; gap: 4px;
+  }
+  .guide-col-title.paper { color: var(--amber); }
+  .guide-links { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+  .guide-link {
+    font-size: .62rem; color: var(--cyan); text-decoration: none; background: var(--panel2);
+    border: 1px solid var(--border); border-radius: 4px; padding: 0px 5px; font-weight: 600;
+  }
+  .guide-link:hover { border-color: var(--cyan); }
+  .duel-note { font-size: .67rem; padding: 3px 7px; margin: 3px 0; border-left: 3px solid var(--amber); background: var(--panel2); border-radius: 5px; color: var(--text); line-height: 1.25; }
+  @media (max-width: 959px) {
+    .guide-details { grid-template-columns: minmax(0, 1fr); }
     .layout { grid-template-columns: minmax(0, 1fr); }
-    .duel-pickers { grid-template-columns: minmax(0, 1fr); }
-    .bar { grid-template-columns: 100px 1fr 46px; }
-    body { padding: 6px 6px 20px; }
-    .controls input[type=range] { width: 90px; }
+    .bar { grid-template-columns: 100px 1fr 42px; }
+    body { padding: 0 6px 20px; }
+    .controls input[type=range] { width: 84px; }
     .stats { margin-left: 0; width: 100%; }
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="title-wrap">
+  <div class="title-wrap" title="Modeled on Concept by Alain Rivollet &amp; Gaëtan Beaujannot (Repos Production, 2013) &amp; David Lewis's signaling games (1969)">
     <span class="pill">PSC-96</span>
     <div>
       <h1>Concept × Frontic</h1>
-      <div style="font-size:11px;color:var(--muted);margin-top:2px">Modeled on <b>Concept</b> by Alain Rivollet &amp; Gaëtan Beaujannot (Repos Production, 2013) &amp; David Lewis's signaling games (1969)</div>
+      <div class="hdr-prog" id="hdrProg">Move #1 · Progression 0%</div>
     </div>
   </div>
   <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="you">🎴 You → AI</button>
+    <button class="tab active" data-tab="duel">⚔️ AI Spectator</button>
+    <button class="tab" data-tab="lab">📈 Sweep</button>
+    <button class="tab" data-tab="learn">🧬 LVQ</button>
+    <button class="tab" data-tab="you">🎴 You → AI</button>
     <button class="tab" data-tab="ai">🤖 AI → You</button>
-    <button class="tab" data-tab="duel">⚔️ AI vs AI</button>
-    <button class="tab" data-tab="lab">📈 Replay &amp; Sweep</button>
-    <button class="tab" data-tab="learn">🧬 Model Learning</button>
-    <button class="tab" data-tab="about">ℹ️ About</button>
+    <button class="tab" data-tab="about">ℹ️ Papers</button>
   </nav>
   <div class="row" style="margin:0">
-    <a class="btn" href="https://polylithic.io/" title="Polylithic Research Lab">← polylithic.io</a>
+    <span class="pill" id="blindBadge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;cursor:help" title="Anti-cheat verified: Guesser AI uses an independent world-knowledge graph with 0/990 shared clue scripts, zero target args, and open-vocab live prompts">🔒 Blind: 0/990 shared</span>
+    <button class="btn" id="gearBtn" title="Channel noise, seed, custom words &amp; board zoom">⚙️ Channel</button>
+    <button class="btn good" id="toggleGuideBtn" title="Show or hide the live research explainer">🧭 Guide</button>
+    <button class="theme-switch" id="themeBtn" title="Switch Light Tabletop / Midnight Theme">🌙 Dark</button>
+    <a class="btn" href="../index.html" title="Return to polylithic.io homepage">← polylithic.io</a>
+    <a class="btn" href="../papers/paper_01_ludological_micro_card_swarm.html" title="Read Paper 01">📄 Paper 01</a>
   </div>
 </header>
 
@@ -181,12 +336,11 @@
   <label><input type="checkbox" id="heads" /> +heads</label>
   <label>Seed <input type="number" id="seed" value="7" min="0" max="99999" /></label>
   <button class="btn good" id="learnBadgeBtn" title="Closed-loop LVQ &amp; clue-order model refinement">🧬 Learned: 0 games</button>
-  <span class="pill" id="blindBadge" style="background:#052e2b;color:#6ee7b7;border:1px solid #10b98166;cursor:help" title="Anti-cheat verified: Guesser AI uses an independent world-knowledge graph with 0/990 shared clue scripts, zero target args, and open-vocab live prompts">🔒 Blind Minds: 0/990 shared</span>
   <button class="btn" id="toggleImportBtn" title="Paste or upload your own word/phrase list">📥 Custom Words</button>
   <button class="btn" id="boardSizeBtn" title="Toggle compact single-page tiles vs larger tiles">🔍 Large Tiles</button>
   <div class="stats" id="stats"></div>
 </div>
-<div class="panel" id="importDrawer" style="display:none">
+<div class="panel" id="importDrawer" style="display:none;margin-bottom:5px">
   <h2>📥 Import Custom Words &amp; Phrases (Auto-Mapped onto 118-Icon Board)</h2>
   <div class="muted">Paste newline-separated words/phrases or load a local <code>.txt</code> / <code>.csv</code> file. Each new line is deterministically mapped onto the 118-icon Frontic board and added to the live deck.</div>
   <textarea id="importText" rows="3" class="search" style="margin-top:5px;font-family:var(--mono)" placeholder="One word or phrase per line…"></textarea>
@@ -199,11 +353,79 @@
 </div>
 
 <main class="layout" id="layout">
-  <section id="stage"></section>
-  <aside id="boardPanel" class="panel">
-    <h2><span>🎛️ 118-Icon Board <span class="muted" id="boardHint">— click an icon to add to slot</span></span></h2>
-    <input class="search" id="search" placeholder="Filter 118 icons (e.g. fire, memory, fast)…" />
-    <div id="board"></div>
+  <!-- LEFT COLUMN: Move Counter, Secret Mask Pill & Guesses Stream -->
+  <aside id="leftRail">
+    <div class="left-counter-box">
+      <div class="left-counter-top">
+        <span id="leftMoveCounter">1 / 3</span>
+        <span class="muted" id="leftClockTag">⏳ Blind Wire</span>
+      </div>
+      <button class="secret-mask-pill" id="secretMaskBox" title="Click to toggle hiding or revealing the secret concept">???</button>
+    </div>
+    <div class="guesses-card">
+      <div class="guesses-hdr">Guesses</div>
+      <div class="guesses-sub" id="leftGuessesSub">Spoken blind hypotheses (0 shared scripts)</div>
+      <div class="guesses-stream" id="leftGuessesStream"></div>
+    </div>
+    <div id="leftDuelOut"></div>
+  </aside>
+
+  <!-- CENTER COLUMN: Tabletop Headline, Collapsible Research Note, White Clue Staging Mat & 6-Column Icon Board -->
+  <section id="centerTable">
+    <div class="table-top-banner">
+      <div class="table-top-title" id="tableTopTitle">AI Spectator Table — Blind Non-Verbal Icon Alignment</div>
+      <div class="table-top-sub" id="tableTopSub" title="Click to expand or collapse how this relates to polylithic.io and the papers">How does this relate to polylithic.io &amp; Papers 01–03? ▾</div>
+    </div>
+
+    <section class="guide-strip" id="liveGuide" aria-live="polite">
+      <div class="guide-bar">
+        <div class="guide-summary" id="guideSummary"></div>
+        <div class="guide-actions">
+          <span class="guide-links" id="guideLinks"></span>
+          <button class="guide-mini-btn" id="expandGuideBtn" title="Expand or shrink full explanation">▾ Details</button>
+          <button class="guide-mini-btn" id="minGuideBtn" title="Minimize explainer bar">− Hide</button>
+        </div>
+      </div>
+      <div class="guide-details">
+        <div>
+          <div class="guide-col-title">🧭 What This Mode Is Doing</div>
+          <div id="guideDoing"></div>
+        </div>
+        <div>
+          <div class="guide-col-title paper">📚 polylithic.io &amp; Paper Connection</div>
+          <div id="guideClaim"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="banner" id="centerSecretBanner" style="text-align:center;margin:0;font-size:1.1rem">🎯 Secret Target: <b id="centerSecretWord" style="font-size:1.75rem">???</b></div>
+
+    <div class="clue-mat" id="clueStageBox">
+      <button class="mat-eye-btn" id="matEyeBtn" title="Hide or reveal secret word">👁️ Secret: Shown</button>
+      <div id="clueMatRows"><span class="mat-empty">Clue icons placed by the Clue-Giver appear here with ? and ! pawns…</span></div>
+      <code class="wire" id="clueMatWire" style="display:none;max-width:100%;text-align:center"></code>
+    </div>
+
+    <aside id="boardPanel" class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+        <span style="font-weight:800;font-size:.74rem">🎛️ 118-Icon Tabletop Sheet <span class="muted" id="boardHint">— lights up per AI move</span></span>
+        <input class="search" id="search" style="width:210px;margin:0" placeholder="Filter 118 icons (fire, memory, fast)…" />
+      </div>
+      <div id="board"></div>
+      <div class="board-hypo-slot"><div class="muted" style="font-weight:700;margin-bottom:3px">🧠 Top-5 Live Confidence</div><div id="leftHypoBars"></div></div>
+    </aside>
+  </section>
+
+  <!-- RIGHT COLUMN: Spectator Role Box, AI Player Seat Cards, Controls & Play-by-Play -->
+  <aside id="rightRail">
+    <div class="spec-box">
+      <div>
+        <div style="font-size:.76rem">You are <b id="roleLabel">a spectator</b></div>
+        <div class="muted" style="font-size:.62rem">Modeled on <i>Concept</i> (2013) &amp; Lewis (1969)</div>
+      </div>
+      <button class="btn" id="specGearBtn" title="Toggle channel noise &amp; advanced settings">⚙️</button>
+    </div>
+    <section id="stage"></section>
   </aside>
 </main>
 
@@ -2318,7 +2540,8 @@ const PSC96_DATA = {
   {"id":"kimi_linear","label":"\ud83c\udf19 psc-kimi-k1.5-linear-moe (Moonshot Kimi Linear State \u2022 O(1) 64KB Cache)","short":"\ud83c\udf19 Kimi k1.5 Linear State","hardware":"O(1) 64KB Linear Recurrent State \u2022 Top-2 SwiGLU","description":"Linear recurrent state mixer: emphasizes sequential/stateful relations and tracks progressive clue steps cleanly in constant cache.","max_mods":3,"max_subs":2,"emphasis_cat":"RELATIONS_STATES","temp":0.11,"quant_bits":0,"cat_bias":{"ENTITY_TYPE":1.0,"ATTRIBUTES":0.95,"ACTIONS_PROCESSES":1.15,"DOMAINS_CONTEXT":1.05,"RELATIONS_STATES":1.2}},
   {"id":"ludic_solver","label":"\ud83c\udfb2 psc-ludic-solver (Ludological Problem-Solving Swarm \u2022 MDA & Building Blocks)","short":"\ud83c\udfb2 Ludic Solver Swarm","hardware":"MDA + 150 Tabletop Mechanisms + Digital Ludeme AST","description":"Game-theoretic ludological solver: plays compact high-leverage clues emphasizing actions/mechanics and relational constraints.","max_mods":2,"max_subs":2,"emphasis_cat":"ACTIONS_PROCESSES","temp":0.13,"quant_bits":0,"cat_bias":{"ENTITY_TYPE":0.95,"ATTRIBUTES":0.9,"ACTIONS_PROCESSES":1.3,"DOMAINS_CONTEXT":1.0,"RELATIONS_STATES":1.25}},
   {"id":"polylithic_moe","label":"\ud83c\udf10 psc-polylithic-moe-swarm (Dynamic MoE Swarm \u2022 K=16-128)","short":"\ud83c\udf10 Polylithic Dynamic-K MoE","hardware":"Adaptive K=16..128 Sparse MoE \u2022 5 Buses","description":"Entropy-adaptive Dynamic-K router spanning RTX, Dual-Phi, and M40 shards with balanced domain & action expert routing.","max_mods":3,"max_subs":2,"emphasis_cat":"ACTIONS_PROCESSES","temp":0.12,"quant_bits":0,"cat_bias":{"ENTITY_TYPE":1.05,"ATTRIBUTES":1.0,"ACTIONS_PROCESSES":1.15,"DOMAINS_CONTEXT":1.1,"RELATIONS_STATES":1.05}}
- ]
+ ],
+ "default_tournament": {"rounds_trained":2000,"ai_ids":["omniverse_fused","rtx_cards","dual_phi","deepseek236","qwen_math","gemma4_synthesis","phi_single_local","kimi_linear","ludic_solver","polylithic_moe"],"ablation":{"stage0_blind_no_pivot":{"accuracy":0.7,"same_head_acc":0.9857,"shifted_head_acc":0.0333,"avg_frs":0.3824,"pivot_rescues":0},"stage1_option_a_pivot_only":{"accuracy":0.8,"same_head_acc":0.9857,"shifted_head_acc":0.3667,"avg_frs":0.3843,"pivot_rescues":100},"stage2_option_b_lvq_only":{"accuracy":0.951,"same_head_acc":0.98,"shifted_head_acc":0.8833,"avg_frs":0.3999,"pivot_rescues":0},"stage3_combined_pivot_plus_lvq":{"accuracy":0.961,"same_head_acc":0.98,"shifted_head_acc":0.9167,"avg_frs":0.3962,"pivot_rescues":10}},"encoder_avg_after":{"omniverse_fused":1.0,"rtx_cards":0.93,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":0.99,"gemma4_synthesis":1.0,"phi_single_local":0.81,"kimi_linear":1.0,"ludic_solver":0.9,"polylithic_moe":0.98},"decoder_avg_after":{"omniverse_fused":0.98,"rtx_cards":0.95,"dual_phi":0.96,"deepseek236":0.98,"qwen_math":0.94,"gemma4_synthesis":0.99,"phi_single_local":0.96,"kimi_linear":0.95,"ludic_solver":0.94,"polylithic_moe":0.96},"matrix_before":{"omniverse_fused":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.7,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.7,"polylithic_moe":0.7},"rtx_cards":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.7,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.7,"polylithic_moe":0.7},"dual_phi":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.7,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.7,"polylithic_moe":0.7},"deepseek236":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.7,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.7,"polylithic_moe":0.7},"qwen_math":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.7,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.7,"polylithic_moe":0.7},"gemma4_synthesis":{"omniverse_fused":0.8,"rtx_cards":0.8,"dual_phi":0.8,"deepseek236":0.8,"qwen_math":0.8,"gemma4_synthesis":0.8,"phi_single_local":0.8,"kimi_linear":0.8,"ludic_solver":0.8,"polylithic_moe":0.8},"phi_single_local":{"omniverse_fused":0.7,"rtx_cards":0.6,"dual_phi":0.6,"deepseek236":0.7,"qwen_math":0.6,"gemma4_synthesis":0.7,"phi_single_local":0.6,"kimi_linear":0.6,"ludic_solver":0.6,"polylithic_moe":0.6},"kimi_linear":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.7,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.7,"polylithic_moe":0.7},"ludic_solver":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.6,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.6,"polylithic_moe":0.7},"polylithic_moe":{"omniverse_fused":0.7,"rtx_cards":0.7,"dual_phi":0.7,"deepseek236":0.7,"qwen_math":0.6,"gemma4_synthesis":0.7,"phi_single_local":0.7,"kimi_linear":0.7,"ludic_solver":0.7,"polylithic_moe":0.7}},"matrix_after":{"omniverse_fused":{"omniverse_fused":1.0,"rtx_cards":1.0,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":1.0,"gemma4_synthesis":1.0,"phi_single_local":1.0,"kimi_linear":1.0,"ludic_solver":1.0,"polylithic_moe":1.0},"rtx_cards":{"omniverse_fused":1.0,"rtx_cards":0.9,"dual_phi":0.9,"deepseek236":1.0,"qwen_math":0.9,"gemma4_synthesis":1.0,"phi_single_local":0.9,"kimi_linear":0.9,"ludic_solver":0.9,"polylithic_moe":0.9},"dual_phi":{"omniverse_fused":1.0,"rtx_cards":1.0,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":1.0,"gemma4_synthesis":1.0,"phi_single_local":1.0,"kimi_linear":1.0,"ludic_solver":1.0,"polylithic_moe":1.0},"deepseek236":{"omniverse_fused":1.0,"rtx_cards":1.0,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":1.0,"gemma4_synthesis":1.0,"phi_single_local":1.0,"kimi_linear":1.0,"ludic_solver":1.0,"polylithic_moe":1.0},"qwen_math":{"omniverse_fused":1.0,"rtx_cards":0.9,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":1.0,"gemma4_synthesis":1.0,"phi_single_local":1.0,"kimi_linear":1.0,"ludic_solver":1.0,"polylithic_moe":1.0},"gemma4_synthesis":{"omniverse_fused":1.0,"rtx_cards":1.0,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":1.0,"gemma4_synthesis":1.0,"phi_single_local":1.0,"kimi_linear":1.0,"ludic_solver":1.0,"polylithic_moe":1.0},"phi_single_local":{"omniverse_fused":0.8,"rtx_cards":0.8,"dual_phi":0.8,"deepseek236":0.8,"qwen_math":0.8,"gemma4_synthesis":0.9,"phi_single_local":0.8,"kimi_linear":0.8,"ludic_solver":0.8,"polylithic_moe":0.8},"kimi_linear":{"omniverse_fused":1.0,"rtx_cards":1.0,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":1.0,"gemma4_synthesis":1.0,"phi_single_local":1.0,"kimi_linear":1.0,"ludic_solver":1.0,"polylithic_moe":1.0},"ludic_solver":{"omniverse_fused":1.0,"rtx_cards":0.9,"dual_phi":0.9,"deepseek236":1.0,"qwen_math":0.8,"gemma4_synthesis":1.0,"phi_single_local":0.9,"kimi_linear":0.8,"ludic_solver":0.8,"polylithic_moe":0.9},"polylithic_moe":{"omniverse_fused":1.0,"rtx_cards":1.0,"dual_phi":1.0,"deepseek236":1.0,"qwen_math":0.9,"gemma4_synthesis":1.0,"phi_single_local":1.0,"kimi_linear":1.0,"ludic_solver":0.9,"polylithic_moe":1.0}}}
 };
 /*PSC96_DATA_END*/
 </script>
@@ -2464,7 +2687,7 @@ const PSC96_CORE = (function () {
   let NAME_IDX = {};
   let INV = {};
   let MAX_H = 1;
-  const LEARNED = { deltas: {}, iconGain: {}, tournament: null, summary: { games_learned: 0, mistakes_repaired: 0, human_clues_learned: 0, early_locks_recorded: 0, concepts_refined: 0, top_confusions: [], recent_events: [] } };
+  const LEARNED = { deltas: {}, iconGain: {}, tournament: PSC96_DATA.default_tournament || null, summary: { games_learned: 0, mistakes_repaired: 0, human_clues_learned: 0, early_locks_recorded: 0, concepts_refined: 0, top_confusions: [], recent_events: [] } };
   function clipVal(v, lim) { return Math.max(-lim, Math.min(lim, Math.round(v * 10000) / 10000)); }
   function rebuildIndex() {
     NAMES = Object.keys(LEX).sort();
@@ -2635,6 +2858,19 @@ const PSC96_CORE = (function () {
       if (p > 1e-12) h -= p * Math.log(p) / Math.LN2;
     }
     return { solved: bestIdx === targetIdx, targetProb: exBuf[targetIdx] * invZ, entropy: h };
+  }
+
+  function openVocabGuess(packet) {
+    if (!packet || !packet.main || !packet.main[0]) return "???";
+    const head = packet.main[0].replace(/_/g, " ").toLowerCase();
+    const mods = (packet.main[1] || []).map(function (m) { return m.replace(/_/g, " ").toLowerCase(); });
+    const subHeads = (packet.subs || []).map(function (s) { return s[0].replace(/_/g, " ").toLowerCase(); });
+    const cap = function (s) { return s.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); };
+    const parts = [];
+    if (mods.length) parts.push(cap(mods[0]));
+    parts.push(cap(head));
+    if (subHeads.length) parts.push("(" + cap(subHeads[0]) + ")");
+    return parts.join(" ");
   }
 
   function validate(packet) {
@@ -3006,10 +3242,10 @@ const GLYPH = {
   const pct = function (p) { return (p * 100).toFixed(1) + "%"; };
 
   const state = {
-    tab: "you", noise: 0, heads: false, seed: 7,
+    tab: "duel", noise: 0, heads: false, seed: 7,
     you: { secret: null, dom: "all", card: null, slots: [[]], active: 0, locked: false, round: 1, decoder: "omniverse_fused" },
     ai: { secret: null, dom: "all", q: "", full: null, revealed: 1, wrong: [], done: false, round: 1, points: 0, encoder: "omniverse_fused" },
-    duel: { encoder: "omniverse_fused", decoder: "dual_phi", secret: "Bloom Filter", dom: "all", card: null, round: 1, last: null, match: null,
+    duel: { encoder: "omniverse_fused", decoder: "dual_phi", decoder2: "dual_m40", secret: "Bloom Filter", dom: "all", card: null, round: 1, last: null, match: null,
             rally: null, cursor: 0, playing: false, timer: null, autoNext: false, speedMs: 450, sfx: false,
             series: { played: 0, won: 0, early: 0, pivoted: 0, adapted: 0 } },
     stats: { played: 0, won: 0, points: 0, streak: 0, best: 0 }
@@ -3119,11 +3355,11 @@ const GLYPH = {
   }
   function renderCardTray(card, activeSecret) {
     if (!card) return "";
-    const hdr = card.id ? '<div class="muted" style="grid-column:1 / -1;font-family:var(--mono);font-size:.74rem">🃏 Unthemed Concept Card <b>#' + card.id + " / " + (C.CARDS.length || 110) + "</b> — pick any 1 of the 9 mixed prompts:</div>" : "";
+    const hdr = card.id ? '<div class="muted" style="font-family:var(--mono);font-size:.68rem">🃏 Card <b>#' + card.id + " / " + (C.CARDS.length || 110) + "</b> — pick 1 of 9:</div>" : "";
     const cols = [
-      { key: "easy", title: "🟦 Easy (3)", color: "#38e8ff" },
-      { key: "hard", title: "🟥 Hard (3)", color: "#f43f5e" },
-      { key: "challenge", title: "⬜ Challenge (3)", color: "#e2e8f0" }
+      { key: "easy", title: "🟦 Easy (3)", color: "#0284c7" },
+      { key: "hard", title: "🟥 Hard (3)", color: "#dc2626" },
+      { key: "challenge", title: "⬜ Challenge (3)", color: "var(--muted)" }
     ];
     return '<div class="tcard">' + hdr + cols.map(function (col) {
       return '<div class="tcol"><h3 style="color:' + col.color + '">' + col.title + "</h3>" +
@@ -3183,31 +3419,139 @@ const GLYPH = {
     }).join("") + "</div>";
   }
 
-  // ------------------------------------------------------------ board
+  // ------------------------------------------------------------ board + tabletop mat & left guesses rail
+  const COLOR_ICONS = { RED: ["#fee2e2", "#dc2626"], BLUE: ["#dbeafe", "#2563eb"], GREEN: ["#dcfce7", "#16a34a"],
+                        YELLOW: ["#fef9c3", "#ca8a04"], WHITE: ["#ffffff", "#94a3b8"], BLACK: ["#1e293b", "#0f172a"] };
+  state.maskSecret = false;
+  state.lastStageInfo = null;
+
+  function renderTileBtn(icon, cat) {
+    const sw = COLOR_ICONS[icon];
+    const st = sw
+      ? 'style="background:' + sw[0] + ';border-color:' + sw[1] + (icon === "BLACK" ? ";color:#f8fafc" : "") + '"'
+      : "";
+    const lblSt = icon === "BLACK" ? ' style="color:#e2e8f0"' : "";
+    return '<button class="tile" data-cat="' + cat + '" data-icon="' + icon + '" title="' + pretty(icon) + '" ' + st +
+      '><span class="g">' + glyph(icon) + '</span><span class="l"' + lblSt + '>' + pretty(icon) + "</span></button>";
+  }
+
   function renderBoard() {
-    let html = "";
+    let html = '<div class="board-sheet">';
+    const mainFlat = [];
+    const colors = [];
     Object.keys(C.BOARD).forEach(function (cat) {
-      html += '<div class="cat" style="color:' + CAT_COLOR[cat] + '">' + CAT_LABEL[cat] + " · " + C.BOARD[cat].length + '</div><div class="grid">';
-      C.BOARD[cat].forEach(function (icon) {
-        html += '<button class="tile" data-icon="' + icon + '" title="' + pretty(icon) + '" style="border-bottom:2px solid ' + CAT_COLOR[cat] + '"><span class="g">' + glyph(icon) + '</span><span class="l">' + pretty(icon) + '</span></button>';
+      C.BOARD[cat].forEach(function (ic) {
+        if (COLOR_ICONS[ic]) colors.push(ic);
+        else mainFlat.push([ic, cat]);
       });
-      html += "</div>";
     });
+    colors.forEach(function (ic) { mainFlat.push([ic, "COLORS"]); });
+    for (let i = 0; i < mainFlat.length; i += 2) {
+      const a = mainFlat[i], b = mainFlat[i + 1];
+      html += '<div class="pair-pill">' + renderTileBtn(a[0], a[1]) +
+        (b ? renderTileBtn(b[0], b[1]) : "") + "</div>";
+    }
+    html += "</div>";
     $("#board").innerHTML = html;
   }
-  $("#board").addEventListener("click", function (e) {
+
+  function renderClueMatHtml(pkt) {
+    if (!pkt || !pkt.main || !pkt.main[0]) {
+      return '<span class="mat-empty">Click icons on the sheet below (or press ▶ Watch Live) to place ? and ! clues here…</span>';
+    }
+    const groups = [{ sym: "?", cls: "m-green", head: pkt.main[0], mods: pkt.main[1] || [] }].concat(
+      (pkt.subs || []).map(function (s, idx) {
+        const cls = idx === 0 ? "m-blue" : (idx === 1 ? "m-red" : "m-amber");
+        return { sym: "!", cls: cls, head: s[0], mods: s[1] || [] };
+      })
+    );
+    return groups.map(function (g) {
+      const icons = [g.head].concat(g.mods);
+      const tiles = icons.map(function (ic, i) {
+        const marker = i === 0
+          ? '<span class="mat-marker pawn ' + g.cls + '">' + g.sym + "</span>"
+          : '<span class="mat-marker cube ' + g.cls + '"></span>';
+        return '<div class="mat-tile" title="' + pretty(ic) + '"><span class="mg">' + glyph(ic) +
+          '</span><span class="ml">' + pretty(ic) + "</span>" + marker + "</div>";
+      }).join("");
+      return '<div class="mat-row">' + tiles + "</div>";
+    }).join("");
+  }
+
+  function renderTabletopStage(info) {
+    state.lastStageInfo = info;
+    const matEl = $("#clueMatRows");
+    if (matEl) matEl.innerHTML = renderClueMatHtml(info.pkt);
+    const wireEl = $("#clueMatWire");
+    if (wireEl) {
+      if (info.pkt && info.pkt.main && info.pkt.main[0]) {
+        wireEl.textContent = C.serialize(info.pkt);
+        wireEl.style.display = "";
+      } else {
+        wireEl.style.display = "none";
+      }
+    }
+
+    const forceMask = state.tab === "ai" && !state.ai.done;
+    const masked = forceMask || state.maskSecret;
+    const maskBtn = $("#secretMaskBox");
+    if (maskBtn) maskBtn.textContent = masked ? "???" : (info.secret || "???");
+    const csw = $("#centerSecretWord");
+    if (csw) csw.textContent = masked ? "???" : (info.secret || "???");
+    const eyeBtn = $("#matEyeBtn");
+    if (eyeBtn) eyeBtn.textContent = forceMask ? "🙈 Hidden" : (masked ? "🙈 Secret: ???" : "👁️ Secret: Shown");
+
+    const moveCur = info.moveCur || 1, moveMax = Math.max(1, info.moveMax || 1);
+    const progPct = Math.min(100, Math.round((moveCur / moveMax) * 100));
+    const mcEl = $("#leftMoveCounter");
+    if (mcEl) mcEl.textContent = moveCur + " / " + moveMax;
+    const ctEl = $("#leftClockTag");
+    if (ctEl) ctEl.textContent = info.funnel ? ("📉 " + info.funnel) : "⏳ Blind Wire";
+    const hpEl = $("#hdrProg");
+    if (hpEl) hpEl.textContent = "Move #" + moveCur + " · Progression " + progPct + "%";
+    const ttEl = $("#tableTopTitle");
+    if (ttEl && info.headline) ttEl.innerHTML = info.headline;
+
+    const gsEl = $("#leftGuessesStream");
+    if (gsEl) {
+      const guesses = info.guesses || [];
+      if (!guesses.length) {
+        gsEl.innerHTML = '<div class="g-row"><span class="muted">No guesses spoken yet…</span></div>';
+      } else {
+        const palette = ["#b45309", "#1d4ed8", "#be123c", "#15803d", "#6d28d9"];
+        gsEl.innerHTML = guesses.map(function (g, idx) {
+          const col = g.hit ? "#15803d" : palette[idx % palette.length];
+          return '<div class="g-row' + (g.hit ? " hit" : "") + '"><div class="g-who" style="color:' + col + '"><span>' +
+            g.who + "</span><span>" + (g.tag || "") + '</span></div><div class="g-word">' + g.word + "</div></div>";
+        }).join("");
+      }
+    }
+    const hbEl = $("#leftHypoBars");
+    if (hbEl) {
+      hbEl.innerHTML = (info.top5 && info.top5.length)
+        ? bars(info.top5, masked ? "__MASKED__" : info.secret)
+        : '<span class="muted">—</span>';
+    }
+  }
+
+  function handleTileClick(e) {
     const t = e.target.closest(".tile");
     if (!t || state.tab !== "you" || state.you.locked) return;
     const slot = state.you.slots[state.you.active];
     if (slot.length >= 5) return;
     slot.push(t.getAttribute("data-icon"));
     renderYou();
-  });
+  }
+  $("#board").addEventListener("click", handleTileClick);
+  if ($("#leftBoardOverflow")) $("#leftBoardOverflow").addEventListener("click", handleTileClick);
   $("#search").addEventListener("input", function () {
     const q = this.value.trim().toLowerCase();
-    document.querySelectorAll("#board .tile").forEach(function (t) {
+    document.querySelectorAll(".tile[data-icon]").forEach(function (t) {
       const name = t.getAttribute("data-icon").toLowerCase().replace(/_/g, " ");
-      t.classList.toggle("hidden", q && name.indexOf(q) === -1);
+      t.classList.toggle("hidden", !!(q && name.indexOf(q) === -1));
+    });
+    document.querySelectorAll(".pair-pill").forEach(function (p) {
+      p.style.display = p.querySelectorAll(".tile:not(.hidden)").length ? "" : "none";
     });
   });
 
@@ -3241,7 +3585,7 @@ const GLYPH = {
       '<div class="banner">Describe: <b id="secretName"></b> <span class="muted" id="secretDom"></span></div>' +
       '<div id="slots"></div>' +
       '<div class="row"><button class="btn" id="addSlot">＋ sub-concept (!)</button><button class="btn" id="clearBtn">🧹 Clear</button>' +
-      '<button class="btn primary" id="lockBtn">🔒 Lock in clue</button><button class="btn" id="liveBtn">📡 Ask live swarm (Port 9090)</button></div>' +
+      '<button class="btn primary" id="lockBtn">🔒 Lock in clue</button><button class="btn" id="liveBtn" title="Decode using whole open vocabulary with no candidate list (:9090)">🌐 Open-Vocab (:9090)</button></div>' +
       '<div id="youMsg"></div><div id="liveMsg"></div></div>' +
       '<div class="panel"><h2 id="youDecHdr">🧠 Decoder (' + C.NAMES.length + ' concepts)</h2><div id="decode"></div></div>';
     $("#youAiSel").onchange = function () { y.decoder = this.value; renderYouDecode(); };
@@ -3302,8 +3646,24 @@ const GLYPH = {
     const hdr = $("#youDecHdr");
     if (hdr) hdr.textContent = "🧠 Decoder: " + ai.short + " (" + C.NAMES.length + " concepts)";
     const r = youReceived();
-    if (!r) { box.innerHTML = '<div class="placeholder">Place a head icon in the ? slot to start decoding.</div>'; return; }
+    const usedIcons = state.you.slots.reduce(function (a, s) { return a + s.length; }, 0);
+    if (!r) {
+      clearBoardHighlights();
+      renderTabletopStage({ pkt: null, secret: state.you.secret, moveCur: 0, moveMax: 12,
+        headline: "🎴 You are giving clues to <b>" + ai.short + "</b>", guesses: [], top5: [] });
+      box.innerHTML = '<div class="placeholder">Place a head icon in the ? slot to start decoding.</div>';
+      return;
+    }
+    highlightBoardPacket(r.recv, null);
     const d = C.decode(r.recv, state.you.decoder);
+    renderTabletopStage({
+      pkt: r.recv, secret: state.you.secret, moveCur: usedIcons, moveMax: 12,
+      headline: "🎴 You → <b>" + ai.short + "</b> · Live Guess: <b>" + d.probs[0][0] + "</b>",
+      guesses: d.probs.slice(0, 5).map(function (p, idx) {
+        return { who: ai.short + (idx === 0 ? " (#1)" : " (#" + (idx + 1) + ")"), word: p[0], tag: pct(p[1]), hit: p[0] === state.you.secret };
+      }),
+      top5: d.probs.slice(0, 5)
+    });
     const sentWire = C.serialize(r.sent), recvWire = C.serialize(r.recv);
     box.innerHTML = '<div class="muted">sent</div><code class="wire">' + sentWire + "</code>" +
       (sentWire !== recvWire ? '<div class="muted">received after ' + state.noise + '% channel noise</div><code class="wire">' + recvWire + "</code>" : "") +
@@ -3321,6 +3681,7 @@ const GLYPH = {
     const pts = won ? Math.max(10, 100 - 10 * Math.max(0, used - 2)) : 0;
     record(won, pts);
     submitGameResult({ mode: "you", target: y.secret, pkt: r.recv, wire: C.serialize(r.recv), guess: d.probs[0][0], solved: won, moves: used, decoder: y.decoder });
+    liveYou();
     $("#youMsg").innerHTML = '<div class="msg ' + (won ? "ok" : "bad") + '">' + (won
       ? "✅ The AI got it: <b>" + y.secret + "</b> with " + used + " icons — <b>+" + pts + " points</b> · 🧬 clue assimilated. Fewer icons score higher."
       : "❌ The AI guessed <b>" + d.probs[0][0] + "</b> (" + pct(d.probs[0][1]) + ") but the secret was <b>" + y.secret + "</b> · 🧬 LVQ weights adjusted.") +
@@ -3330,12 +3691,12 @@ const GLYPH = {
   async function askSwarm(wire, deckId) {
     const deck = deckId || "omniverse_fused";
     const prompt = "Open-vocabulary zero-speech Concept decoding task (no candidate list provided). Given ONLY this Frontic icon packet: " + wire +
-      " — infer the English word, phrase, or concept being signaled. Reply with ONLY the guessed concept name.";
+      " — infer the English word, phrase, or concept being signaled using your whole open vocabulary. Reply with ONLY the guessed concept name.";
     const ctl = new AbortController();
     const timer = setTimeout(function () { ctl.abort(); }, 12000);
     try {
       const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: prompt, deck: deck, engine: deck, max_tokens: 32 }), signal: ctl.signal });
+        body: JSON.stringify({ prompt: prompt, deck: deck, engine: deck, max_tokens: 32, open_vocab: true }), signal: ctl.signal });
       const j = await res.json();
       return String(j.reply || j.response || JSON.stringify(j)).trim();
     } finally { clearTimeout(timer); }
@@ -3429,6 +3790,16 @@ const GLYPH = {
       const d = C.decode(st[Math.min(a.revealed, st.length) - 1]);
       $("#aiMsg").innerHTML = '<div class="msg info">Answer: <b>' + a.secret + '</b>. At this clue depth the symbolic decoder guesses <b>' + d.probs[0][0] + "</b> (" + pct(d.probs[0][1]) + ").</div>";
     }
+    const encAi = C.AI_BY_ID[a.encoder] || { short: "Omniverse Swarm" };
+    const gList = a.wrong.slice().reverse().map(function (w) { return { who: "You", word: w, tag: "❌", hit: false }; });
+    if (a.done && (!a.wrong.length || $("#aiMsg").textContent.indexOf("Correct") !== -1)) {
+      gList.unshift({ who: "You", word: a.secret, tag: "✅", hit: true });
+    }
+    renderTabletopStage({
+      pkt: curStage, secret: a.secret, moveCur: a.revealed, moveMax: st.length,
+      headline: a.done ? ("Answer: <b>" + a.secret + "</b>") : ("🤖 <b>" + encAi.short + "</b> is giving clues — you can make a guess"),
+      guesses: gList, top5: []
+    });
   }
   function guessAI(name, btnEl) {
     const a = state.ai;
@@ -3447,12 +3818,18 @@ const GLYPH = {
       a.wrong.push(name);
       if (btnEl) { btnEl.classList.add("wrong"); btnEl.disabled = true; } else { renderAI(); }
       $("#aiMsg").innerHTML = '<div class="msg bad">❌ Not ' + name + ". Reveal another clue or try again.</div>";
+      const st2 = C.stages(a.full);
+      renderTabletopStage({
+        pkt: st2[Math.min(a.revealed, st2.length) - 1], secret: a.secret, moveCur: a.revealed, moveMax: st2.length,
+        headline: "🤖 Not <b>" + name + "</b> — try another guess or reveal next clue",
+        guesses: a.wrong.slice().reverse().map(function (w) { return { who: "You", word: w, tag: "❌", hit: false }; }), top5: []
+      });
     }
   }
 
   // ------------------------------------------------------------ board + live tile lighting
   function clearBoardHighlights() {
-    document.querySelectorAll("#board .tile").forEach(function (t) {
+    document.querySelectorAll(".tile[data-icon]").forEach(function (t) {
       t.classList.remove("lit-main", "lit-sub1", "lit-sub2", "lit-sub3", "lit-now");
       const b = t.querySelector(".tbadge");
       if (b) b.remove();
@@ -3475,7 +3852,7 @@ const GLYPH = {
       s[1].forEach(function (m) { mark(m, cls, tag); });
     });
     Object.keys(map).forEach(function (ic) {
-      const tile = $('#board .tile[data-icon="' + ic + '"]');
+      const tile = $('.tile[data-icon="' + ic + '"]');
       if (!tile) return;
       const info = map[ic];
       tile.classList.add(info.cls);
@@ -3513,59 +3890,79 @@ const GLYPH = {
   }
   function aiCardMeta(id) {
     const a = C.AI_BY_ID[id] || C.AIS[0] || {};
-    const traits = "≤" + a.max_mods + " mods · ≤" + a.max_subs + " subs" +
+    const traits = "≤" + a.max_mods + "m/≤" + a.max_subs + "s" +
       (a.emphasis_cat ? " · 2×" + CAT_LABEL[a.emphasis_cat] : "") +
       " · T=" + a.temp + (a.quant_bits ? " · " + a.quant_bits + "b" : "");
-    return '<div class="ai-hw" title="' + (a.description || "").replace(/"/g, "&quot;") + '">' + (a.hardware || "") + '</div>' +
-      '<div class="ai-hw" style="color:var(--amber)">' + traits + "</div>";
+    return '<div class="ai-hw" title="' + (a.description || "").replace(/"/g, "&quot;") + '">' + (a.hardware || "") + ' <span style="color:var(--amber)">· ' + traits + '</span></div>';
   }
   function renderSeriesBanner() {
     const el = $("#seriesBanner");
     if (!el) return;
     const sr = state.duel.series;
-    el.textContent = "Live Series: " + sr.won + "/" + sr.played + " solved · early locks " + sr.early + " · ?-pivots " + (sr.pivoted || 0) + " · adaptive tie-breakers " + sr.adapted;
+    el.textContent = sr.won + "/" + sr.played + " solved · early " + sr.early + " · ?-pivots " + (sr.pivoted || 0) + " · tie-brk " + sr.adapted;
   }
   function viewDuel() {
     stopDuelTimer();
     const dl = state.duel;
     const hint = $("#boardHint");
-    if (hint) hint.textContent = "— lights up live as the Clue-Giver AI places ? and ! markers";
+    if (hint) hint.textContent = "— lights up per AI move";
     $("#stage").innerHTML =
-      '<div class="panel"><h2>⚔️ Polylithic AI vs. Polylithic AI — Live Spectator Arena</h2>' +
-      '<div class="muted">Watch two Polylithic AIs play dynamically on the 118-icon board: the <b>Clue-Giver AI</b> places one icon at a time, the <b>Guesser AI</b> calls out live hypotheses after every icon, and if it gets stuck on a rival concept, the Clue-Giver dynamically adds a counter-rival tie-breaker clue!</div>' +
-      '<div class="duel-pickers">' +
-        '<div class="ai-card"><div class="muted"><b>🎴 Clue-Giver AI (Encoder)</b></div><select id="duelEncSel">' + aiOptions(dl.encoder) + '</select><div id="encMeta">' + aiCardMeta(dl.encoder) + '</div></div>' +
-        '<div style="display:flex;align-items:center;justify-content:center"><button class="btn" id="swapDuelBtn" title="Swap Clue-Giver and Guesser">⇄ Swap</button></div>' +
-        '<div class="ai-card"><div class="muted"><b>🧠 Guesser AI (Decoder)</b></div><select id="duelDecSel">' + aiOptions(dl.decoder) + '</select><div id="decMeta">' + aiCardMeta(dl.decoder) + '</div></div>' +
+      '<div class="panel">' +
+      '<div class="row" style="justify-content:space-between;margin-top:0">' +
+        '<button class="btn primary" id="watchDuelBtn">▶ Watch Live</button>' +
+        '<button class="btn" id="stepDuelBtn" title="Step +1 icon">⏭ +1</button>' +
+        '<button class="btn" id="playDuelBtn" title="Instant finish">⚡ Instant</button>' +
+        '<button class="btn" id="duelRandBtn" title="Deal random target">🎲 Next</button>' +
       '</div>' +
-      '<div class="row"><label class="muted">Category <select id="duelDomSel">' + domainOptions(dl.dom) + '</select></label>' +
-      '<label class="muted">Secret <select id="duelConceptSel">' + conceptOptions(dl.secret, dl.dom) +
-      '</select></label><button class="btn" id="duelRandBtn">🎲 Random</button>' +
-      '<button class="btn good" id="duelDrawCardBtn" title="Draw a 9-choice tabletop card (3 Easy · 3 Hard · 3 Challenge Phrases)">🃏 Draw 9-Choice Card</button>' +
-      '<button class="btn primary" id="watchDuelBtn">▶ Watch Live</button>' +
-      '<button class="btn" id="stepDuelBtn">⏭ Step (+1 Icon)</button>' +
-      '<button class="btn" id="playDuelBtn">⚡ Instant Finish</button></div>' +
+      '<div class="row" style="margin-top:2px">' +
+        '<span class="muted" style="font-weight:700">Demos:</span>' +
+        '<button class="btn" id="presetPivotBtn" title="Watch blind ?-Category Pivot rescue Apple of Discord (4.2% → 86.6%)">🔄 ?-Pivot</button>' +
+        '<button class="btn" id="presetNoiseBtn" title="Test 30% channel noise fault tolerance">⚡ 30% Noise</button>' +
+        '<button class="btn" id="presetIdiomBtn" title="Watch blind alignment on a challenge idiom">🎭 Idiom</button>' +
+      '</div>' +
+      '<div class="seat-card giver">' +
+        '<div class="seat-top"><span class="seat-avatar" style="background:#16a34a" title="Clue-Giver AI">?</span><select id="duelEncSel">' + aiOptions(dl.encoder) + '</select><button class="btn" id="swapDuelBtn" title="Swap Sender and Guesser 1">⇄</button><button class="btn" id="rotateDuelBtn" title="Rotate all 3 players (Sender → Guesser 2 → Guesser 1 → Sender)">🔄</button></div>' +
+        '<div id="encMeta">' + aiCardMeta(dl.encoder) + '</div>' +
+      '</div>' +
+      '<div class="seat-card guesser">' +
+        '<div class="seat-top"><span class="seat-avatar" style="background:#2563eb" title="Guesser 1">!</span><select id="duelDecSel">' + aiOptions(dl.decoder) + '</select></div>' +
+        '<div id="decMeta">' + aiCardMeta(dl.decoder) + '</div>' +
+      '</div>' +
+      '<div class="seat-card guesser" style="border-left-color:#dc2626">' +
+        '<div class="seat-top"><span class="seat-avatar" style="background:#dc2626" title="Guesser 2 (3rd Player)">!</span><select id="duelDec2Sel">' + aiOptions(dl.decoder2) + '</select></div>' +
+        '<div id="dec2Meta">' + aiCardMeta(dl.decoder2) + '</div>' +
+      '</div>' +
+      '<div class="row"><label class="muted">Deck <select id="duelDomSel">' + domainOptions(dl.dom) + '</select></label></div>' +
+      '<div class="row"><label class="muted">Target <select id="duelConceptSel">' + conceptOptions(dl.secret, dl.dom) + '</select></label>' +
+      '<button class="btn good" id="duelDrawCardBtn" title="Draw a 9-choice tabletop card">🃏 9-Card</button></div>' +
       '<div id="duelCardTray">' + renderCardTray(dl.card, dl.secret) + '</div>' +
       '<div class="row">' +
       '<label class="muted">Speed <select id="duelSpeedSel">' +
-        '<option value="850"' + (dl.speedMs === 850 ? " selected" : "") + '>0.5× Slow</option>' +
-        '<option value="450"' + (dl.speedMs === 450 ? " selected" : "") + '>1× Normal</option>' +
-        '<option value="200"' + (dl.speedMs === 200 ? " selected" : "") + '>2× Fast</option>' +
-        '<option value="70"' + (dl.speedMs === 70 ? " selected" : "") + '>4× Blitz</option>' +
+        '<option value="850"' + (dl.speedMs === 850 ? " selected" : "") + '>0.5×</option>' +
+        '<option value="450"' + (dl.speedMs === 450 ? " selected" : "") + '>1×</option>' +
+        '<option value="200"' + (dl.speedMs === 200 ? " selected" : "") + '>2×</option>' +
+        '<option value="70"' + (dl.speedMs === 70 ? " selected" : "") + '>4×</option>' +
       '</select></label>' +
-      '<label class="muted"><input type="checkbox" id="autoDuelChk"' + (dl.autoNext ? " checked" : "") + ' /> 🔁 Auto-next round</label>' +
-      '<label class="muted"><input type="checkbox" id="duelSfxChk"' + (dl.sfx ? " checked" : "") + ' /> 🔊 Sound FX</label>' +
-      '<button class="btn good" id="matchDuelBtn">🏆 ' + poolForDomain(dl.dom).length + '-Concept Match</button>' +
-      '<button class="btn" id="liveDuelBtn">📡 Ask Hub (:9090)</button></div>' +
-      '<div class="ai-hw" id="seriesBanner" style="margin-top:4px"></div>' +
+      '<label class="muted"><input type="checkbox" id="autoDuelChk"' + (dl.autoNext ? " checked" : "") + ' /> 🔁 Auto</label>' +
+      '<label class="muted"><input type="checkbox" id="duelSfxChk"' + (dl.sfx ? " checked" : "") + ' /> 🔊 SFX</label></div>' +
+      '<div class="row">' +
+      '<button class="btn good" id="matchDuelBtn">🏆 ' + poolForDomain(dl.dom).length + '-Match</button>' +
+      '<button class="btn" id="liveDuelBtn" title="Decode using whole open vocabulary with no candidate list (:9090)">🌐 Open-Vocab (:9090)</button>' +
+      '<span class="ai-hw" id="seriesBanner"></span></div>' +
       '<div id="duelLiveMsg"></div></div>' +
       '<div id="duelOut"></div>';
 
     renderSeriesBanner();
     $("#duelEncSel").onchange = function () { dl.encoder = this.value; $("#encMeta").innerHTML = aiCardMeta(dl.encoder); stopDuelTimer(); playDuelRound(false); };
     $("#duelDecSel").onchange = function () { dl.decoder = this.value; $("#decMeta").innerHTML = aiCardMeta(dl.decoder); stopDuelTimer(); playDuelRound(false); };
+    if ($("#duelDec2Sel")) $("#duelDec2Sel").onchange = function () { dl.decoder2 = this.value; $("#dec2Meta").innerHTML = aiCardMeta(dl.decoder2); stopDuelTimer(); playDuelRound(false); };
     $("#swapDuelBtn").onclick = function () {
       const tmp = dl.encoder; dl.encoder = dl.decoder; dl.decoder = tmp;
+      viewDuel();
+    };
+    if ($("#rotateDuelBtn")) $("#rotateDuelBtn").onclick = function () {
+      const prevEnc = dl.encoder;
+      dl.encoder = dl.decoder; dl.decoder = dl.decoder2; dl.decoder2 = prevEnc;
       viewDuel();
     };
     $("#duelDomSel").onchange = function () { stopDuelTimer(); dl.dom = this.value; dl.card = null; dl.secret = randomConcept(dl.secret, dl.dom); viewDuel(); };
@@ -3589,6 +3986,34 @@ const GLYPH = {
     $("#duelSfxChk").onchange = function () { dl.sfx = this.checked; };
     $("#matchDuelBtn").onclick = function () { stopDuelTimer(); clearBoardHighlights(); runFullDuelMatch(); };
     $("#liveDuelBtn").onclick = askLiveDuel;
+    $("#presetPivotBtn").onclick = function () {
+      stopDuelTimer();
+      dl.encoder = "omniverse_fused"; dl.decoder = "dual_phi"; dl.secret = "Apple of Discord";
+      state.noise = 0; state.heads = false; state.seed = 42;
+      if ($("#noise")) $("#noise").value = 0;
+      if ($("#noiseVal")) $("#noiseVal").textContent = "0%";
+      if ($("#heads")) $("#heads").checked = false;
+      if ($("#seed")) $("#seed").value = 42;
+      viewDuel(); startLiveWatch();
+    };
+    $("#presetNoiseBtn").onclick = function () {
+      stopDuelTimer();
+      dl.encoder = "omniverse_fused"; dl.decoder = "dual_phi"; dl.secret = "Bloom Filter";
+      state.noise = 30; state.heads = false;
+      if ($("#noise")) $("#noise").value = 30;
+      if ($("#noiseVal")) $("#noiseVal").textContent = "30%";
+      if ($("#heads")) $("#heads").checked = false;
+      viewDuel(); startLiveWatch();
+    };
+    $("#presetIdiomBtn").onclick = function () {
+      stopDuelTimer();
+      dl.encoder = "omniverse_fused"; dl.decoder = "dual_phi"; dl.secret = "Kick the Bucket";
+      state.noise = 0; state.heads = false;
+      if ($("#noise")) $("#noise").value = 0;
+      if ($("#noiseVal")) $("#noiseVal").textContent = "0%";
+      if ($("#heads")) $("#heads").checked = false;
+      viewDuel(); startLiveWatch();
+    };
     playDuelRound(false);
   }
   function prepareRally() {
@@ -3628,9 +4053,10 @@ const GLYPH = {
     } else if (finished && dl.autoNext) {
       dl.timer = setTimeout(function () {
         if (state.tab !== "duel" || !dl.autoNext) return;
+        const prevEnc = dl.encoder;
+        dl.encoder = dl.decoder; dl.decoder = dl.decoder2; dl.decoder2 = prevEnc;
         dl.secret = randomConcept(dl.secret);
-        const sel = $("#duelConceptSel");
-        if (sel) sel.value = dl.secret;
+        viewDuel();
         startLiveWatch();
       }, Math.max(600, dl.speedMs * 2));
     }
@@ -3646,6 +4072,16 @@ const GLYPH = {
     else playTone(f.signal === "HOT" ? "hot" : "tap");
 
     renderRallyFrame(dl.rally, dl.cursor, isLast);
+    const duelLiveEl = $("#duelLiveMsg");
+    if (duelLiveEl && isLast) {
+      duelLiveEl.innerHTML = '<div class="msg info">📡 Querying real PSC hardware (<code>' + dl.rally.decoder + '</code>) via <code>/api/generate</code>…</div>';
+      askSwarm(f.wire, dl.rally.decoder).then(function (reply) {
+        const hit = reply.toLowerCase().indexOf(dl.rally.target.toLowerCase()) !== -1;
+        duelLiveEl.innerHTML = '<div class="msg ' + (hit ? "ok" : "info") + '">⚡ <b>Hardware (' + dl.rally.decoder + ')</b> replied: <b>' + reply.replace(/</g, "&lt;").slice(0, 120) + '</b></div>';
+      }).catch(function () {
+        duelLiveEl.innerHTML = '<div class="msg bad">⚠️ Hardware Hub (:9090) unreachable from this origin — serve via cluster Port 8181/9090 for live hardware inference.</div>';
+      });
+    }
     if (isLast) {
       const won = f.top === dl.rally.target;
       dl.series.played++;
@@ -3685,6 +4121,25 @@ const GLYPH = {
     }).join("");
 
     const usedPivot = shown.some(function (x) { return !!x.pivotedFrom; });
+    const hadNoise = shown.some(function (x) { return !!x.mutatedFrom; });
+    let duelExplain = "";
+    if (!finished) {
+      if (cur.pivotedFrom) {
+        duelExplain = '<b>🔄 ?-Category Pivot:</b> Cold streak triggered <b>' + pretty(cur.pivotedFrom) + ' → ' + pretty(cur.icon) + '</b> — rescues the <b>4.2% → 86.6%</b> mismatch cliff (<a href="../index.html" style="color:var(--cyan)">polylithic.io</a>).';
+      } else if (cur.mutatedFrom) {
+        duelExplain = '<b>⚡ Channel Noise:</b> Mutated <b>' + pretty(cur.mutatedFrom) + ' → ' + pretty(cur.icon) + '</b>; testing 2-bit deck fault recovery (<a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">Paper 02</a>).';
+      } else if (cur.adaptive) {
+        duelExplain = '<b>⚡ Counter-Rival Clue:</b> Heard wrong guess <b>"' + rally.adaptedAgainst + '"</b> and placed a tie-breaker icon (zero weight peeking).';
+      } else {
+        duelExplain = '<b>🧭 Blind Step:</b> <b>' + encShort + '</b> placed <b>' + pretty(cur.icon) + '</b> (<code>' + cur.slot + '</code>) → <b>' + decShort + '</b> (0 shared scripts) narrowed H=' + cur.entropy.toFixed(2) + 'b to <b>"' + cur.top + '"</b>.';
+      }
+    } else if (cur.top === rally.target) {
+      duelExplain = '<b>✅ Converged (<a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> &amp; <a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">02</a>):</b> Blind icon-only alignment on <b>' + rally.target + '</b>' +
+        (usedPivot ? ' via <b>?-Pivot</b> (4.2%→86.6% cliff rescue)' : '') + (hadNoise ? ' under ' + state.noise + '% noise' : '') + '.';
+    } else {
+      duelExplain = '<b>🧬 Miss → LVQ Update:</b> Guessed <b>' + cur.top + '</b>; wire-only LVQ updates weights without seeing target (72.3%→96.2%, <a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a>).';
+    }
+
     const banner = finished
       ? '<div class="msg ' + (cur.top === rally.target ? "ok" : "bad") + '">' +
         (cur.top === rally.target
@@ -3696,12 +4151,39 @@ const GLYPH = {
           : "❌ <b>" + decShort + "</b> finished on <b>" + cur.top + "</b> (" + pct(cur.topProb) + ") instead of <b>" + rally.target + "</b>") + "</div>"
       : '<div class="msg info">⏳ Live Turn ' + cur.idx + "/" + rally.frames.length + " — watching <b>" + encShort + "</b> place icons onto the board…</div>";
 
-    $("#duelOut").innerHTML =
-      '<div class="panel"><h2>🎬 Live Table: ' + encShort + " → " + decShort + ' · Secret: <span style="color:var(--cyan)">' + rally.target + "</span></h2>" +
-      banner + cluesHtml + '<code class="wire">' + cur.wire + "</code>" +
-      '<h2 style="margin-top:10px">🧠 ' + decShort + " Live Hypotheses (H = " + cur.entropy.toFixed(3) + " bits)</h2>" +
-      bars(cur.top5, rally.target) +
-      '<h2 style="margin-top:10px">💬 Live Table Play-by-Play</h2><div class="feed" id="duelFeed">' + feedHtml + "</div></div>";
+    const dec2Short = (C.AI_BY_ID[state.duel.decoder2] || {}).short || state.duel.decoder2;
+    const dec2Res = C.decode(cur.pkt, state.duel.decoder2);
+    const dec2Top = (dec2Res.probs[0] || ["???", 0])[0];
+    const dec2Prob = (dec2Res.probs[0] || ["???", 0])[1];
+    const effCands = Math.max(1, Math.min(C.NAMES.length, Math.round(Math.pow(2, cur.entropy))));
+    const gStream = [];
+    shown.slice().reverse().forEach(function (fr) {
+      const tg = fr.signal === "LOCK" ? "✅ Exact" : (fr.signal === "HOT" ? "🔥 Hot" : (fr.signal === "WARM" ? "🌡️ Warm" : "🧊 Cold"));
+      gStream.push({ who: decShort, word: fr.top, tag: tg, hit: fr.top === rally.target && (fr.signal === "LOCK" || (finished && fr === cur)) });
+      if (fr === cur) gStream.push({ who: dec2Short, word: dec2Top, tag: pct(dec2Prob), hit: dec2Top === rally.target });
+    });
+    renderTabletopStage({
+      pkt: cur.pkt, secret: rally.target, moveCur: cur.idx, moveMax: rally.frames.length,
+      funnel: C.NAMES.length + " → ~" + effCands + " left",
+      headline: finished
+        ? (cur.top === rally.target
+            ? ("✅ <b>" + decShort + "</b> found the word! It was: <b>" + rally.target + "</b>")
+            : ("❌ Round ended — <b>" + decShort + "</b> guessed <b>" + cur.top + "</b>"))
+        : ("<b>" + encShort + "</b> → <b>" + decShort + "</b>: \"" + cur.top + "\" · <b>" + dec2Short + "</b>: \"" + dec2Top + "\""),
+      guesses: gStream,
+      top5: cur.top5
+    });
+
+    const leftOut = $("#leftDuelOut");
+    const rightOut = $("#duelOut");
+    if (leftOut) {
+      leftOut.innerHTML =
+        '<div class="panel">' + banner + '<div class="duel-note">' + duelExplain + '</div></div>';
+    }
+    if (rightOut) {
+      rightOut.innerHTML =
+        '<div class="panel"><h2 style="margin-top:0">💬 Table Log</h2><div class="feed" id="duelFeed">' + feedHtml + "</div></div>";
+    }
   }
   function playDuelRound(countStats) {
     const dl = state.duel;
@@ -3729,15 +4211,30 @@ const GLYPH = {
       return '<div class="panel" style="margin:0"><h2>Step ' + st.step + ' · H=' + st.entropy.toFixed(3) + "b " + (hit ? "✅" : "⏳") + pivTag +
         '</h2><code class="wire">' + st.wire + "</code>" + bars(st.top5, r.target) + "</div>";
     }).join("");
-    $("#duelOut").innerHTML =
-      '<div class="panel"><h2>📡 ' + encShort + ' → ' + decShort + ' · Target: <span style="color:var(--cyan)">' + r.target + '</span></h2>' +
-      cluesHtml +
-      (r.cleanWire !== r.finalWire ? '<div class="muted">clean encoder wire:</div><code class="wire">' + r.cleanWire + '</code><div class="muted">received after ' + state.noise + '% noise:</div><code class="wire">' + r.finalWire + '</code>' : '<code class="wire">' + r.finalWire + '</code>') +
-      '<div class="msg ' + (r.solved ? "ok" : "bad") + '">' +
+    const pivotedStep = r.steps.some(function (st) { return !!st.pivotedFrom; });
+    const roundSummary = r.solved
+      ? '<b>🧭 Paper Link:</b> Icon-only wire (0/990 shared scripts) → <b>' + decShort + '</b> converged at Step ' + r.firstSolvedStep + (pivotedStep ? ' via <b>🔄 ?-Pivot</b> (rescues 4.2% cliff)' : '') + ' · <a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> &amp; <a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">02</a>.'
+      : '<b>🧭 Paper Link:</b> Blind miss (<b>' + r.finalGuess + '</b>) — click <b>▶ Watch Live</b> or <b>🧬 Model Learning</b> to see wire-only LVQ (72.3%→96.2%, <a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a>).';
+    renderTabletopStage({
+      pkt: r.full, secret: r.target, moveCur: r.firstSolvedStep || r.steps.length, moveMax: r.steps.length,
+      headline: r.solved
+        ? ("✅ <b>" + decShort + "</b> found the word! It was: <b>" + r.target + "</b>")
+        : ("<b>" + encShort + "</b> → <b>" + decShort + "</b> · Guessed <b>" + r.finalGuess + "</b>"),
+      guesses: r.steps.slice().reverse().map(function (st) {
+        return { who: decShort + " (Step " + st.step + ")", word: st.top, tag: pct(st.top5[0][1]), hit: st.top === r.target };
+      }),
+      top5: (r.steps[r.steps.length - 1] || {}).top5 || []
+    });
+    const duelOutTarget2 = $("#leftDuelOut") || $("#duelOut");
+    if (duelOutTarget2) duelOutTarget2.innerHTML =
+      '<div class="panel">' +
+      '<div class="msg ' + (r.solved ? "ok" : "bad") + '" style="margin-top:0">' +
       (r.solved
-        ? "✅ <b>" + decShort + "</b> solved <b>" + r.target + "</b> (first locked at Step " + r.firstSolvedStep + ", final confidence " + pct(r.finalProb) + ") · Frontic Resistance Score <b>" + r.frs.toFixed(4) + "</b>"
+        ? "✅ <b>" + decShort + "</b> solved <b>" + r.target + "</b> (Step " + r.firstSolvedStep + ", " + pct(r.finalProb) + ") · FRS <b>" + r.frs.toFixed(4) + "</b>"
         : "❌ <b>" + decShort + "</b> guessed <b>" + r.finalGuess + "</b> (" + pct(r.finalProb) + ") instead of <b>" + r.target + "</b> · FRS <b>" + r.frs.toFixed(4) + "</b>") +
-      '</div><div class="steps" style="margin-top:10px">' + stepCards + "</div></div>";
+      '</div><div class="duel-note">' + roundSummary + '</div>' +
+      (r.cleanWire !== r.finalWire ? '<div class="muted">clean wire:</div><code class="wire">' + r.cleanWire + '</code><div class="muted">after ' + state.noise + '% noise:</div><code class="wire">' + r.finalWire + '</code>' : '<code class="wire">' + r.finalWire + '</code>') +
+      '<details style="margin-top:4px"><summary class="muted" style="cursor:pointer;font-weight:700">▾ Step-by-step entropy &amp; wire breakdown (' + r.steps.length + ' steps)</summary><div class="steps" style="margin-top:5px">' + stepCards + "</div></details></div>";
   }
   function runFullDuelMatch() {
     const dl = state.duel;
@@ -3996,6 +4493,91 @@ const GLYPH = {
     };
   }
 
+  // ------------------------------------------------------------ Live Explainer & Paper Claim Mapper
+  const GUIDE_COPY = {
+    you: {
+      doing: "<b>You → AI:</b> Pick icons to build a <code>?/!</code> wire packet; a blind AI decodes it with zero words or candidate list.",
+      claim: "<b>polylithic.io &amp; Paper 01:</b> Proves 0/990 shared-script alignment (53.04% Jaccard) over 118 fixed symbols.",
+      links: [
+        ["← polylithic.io", "../index.html"],
+        ["📄 Paper 01", "../papers/paper_01_ludological_micro_card_swarm.html"],
+        ["📖 ELI13", "../papers/paper_01_ludological_micro_card_swarm_eli13.html"]
+      ]
+    },
+    ai: {
+      doing: "<b>AI → You:</b> Reveal <code>?</code> then <code>!</code> icon groups and guess the secret from symbols alone.",
+      claim: "<b>Mismatch Cliff (polylithic.io):</b> Matched <code>?</code> root = <b>96.8%</b>; mismatched = <b>4.2%</b> (pivoting recovers <b>86.6%</b>).",
+      links: [
+        ["⚠️ Negative Results", "../index.html#negative-results"],
+        ["📄 Paper 01", "../papers/paper_01_ludological_micro_card_swarm.html"]
+      ]
+    },
+    duel: {
+      doing: "<b>AI vs AI:</b> Sender places <code>?/!</code> icons; Receiver narrows hypotheses blind using only the wire packet.",
+      claim: "<b>Paper 01 &amp; 02:</b> Models the 100 GB 2-bit swarm (<code>~2T-A0.05B</code>); ?-pivots + LVQ lift accuracy <b>72.3% → 96.2%</b>.",
+      links: [
+        ["📄 Paper 01", "../papers/paper_01_ludological_micro_card_swarm.html"],
+        ["📄 Paper 02", "../papers/paper_02_revitalizing_knights_corner_xeon_phi.html"],
+        ["📖 ELI13", "../papers/paper_01_ludological_micro_card_swarm_eli13.html"]
+      ]
+    },
+    lab: {
+      doing: "<b>Replay &amp; Sweep:</b> Corrupts icons (0%–50% noise + <code>+heads</code>) to measure channel survival.",
+      claim: "<b>Paper 01 &amp; 02:</b> Benchmarks Frontic Recovery Score (FRS) across 23.88 µs 2-bit specialist decks.",
+      links: [
+        ["📄 Paper 02", "../papers/paper_02_revitalizing_knights_corner_xeon_phi.html"],
+        ["📄 Paper 03", "../papers/technical_paper_pm_agent_architecture.html"]
+      ]
+    },
+    learn: {
+      doing: "<b>Model Learning:</b> Wire-only LVQ updates icon weights from observed packets + spoken guesses (never peeks at target).",
+      claim: "<b>Paper 01 (Kohonen LVQ):</b> Closed-loop refinement + ?-pivoting lifts blind accuracy <b>72.3% → 96.2%</b>.",
+      links: [
+        ["📄 Paper 01", "../papers/paper_01_ludological_micro_card_swarm.html"],
+        ["📖 ELI13", "../papers/paper_01_ludological_micro_card_swarm_eli13.html"]
+      ]
+    },
+    about: {
+      doing: "<b>About &amp; Map:</b> Side-by-side table mapping every mechanic here to polylithic.io and Papers 01–03.",
+      claim: "<b>Credits &amp; Charter v2.4:</b> Modeled on <i>Concept</i> (2013), Lewis (1969), &amp; LVQ (1988); zero monolithic LLMs.",
+      links: [
+        ["← polylithic.io", "../index.html"],
+        ["📄 Paper 01", "../papers/paper_01_ludological_micro_card_swarm.html"],
+        ["📄 Paper 02", "../papers/paper_02_revitalizing_knights_corner_xeon_phi.html"],
+        ["📄 Paper 03", "../papers/technical_paper_pm_agent_architecture.html"]
+      ]
+    }
+  };
+
+  const GUIDE_BRIEF = {
+    duel: "<b>⚔️ AI vs AI:</b> Blind 2-bit decks align via 118 icons (0/990 shared scripts · 72.3%→96.2% via ?-Pivot + LVQ).",
+    lab: "<b>📈 Sweep:</b> Tests 0%–50% icon channel noise &amp; +heads recovery across 23.88 µs 2-bit decks.",
+    learn: "<b>🧬 LVQ:</b> Wire-only Kohonen updates refine weights without seeing the target (72.3%→96.2%).",
+    you: "<b>🎴 You → AI:</b> Send a ?/! icon wire; blind AI (53% Jaccard, 0 shared scripts) decodes with zero words.",
+    ai: "<b>🤖 AI → You:</b> Guess from AI icons—shows the Root-Category Mismatch Cliff (96.8% vs 4.2%).",
+    about: "<b>ℹ️ Paper Map:</b> Every control mapped to polylithic.io &amp; Papers 01–03."
+  };
+
+  function renderLiveGuide() {
+    const g = GUIDE_COPY[state.tab] || GUIDE_COPY.duel;
+    const sumEl = $("#guideSummary");
+    const doingEl = $("#guideDoing");
+    const claimEl = $("#guideClaim");
+    const linksEl = $("#guideLinks");
+    if (!doingEl || !claimEl || !linksEl) return;
+    let noiseShort = state.noise > 0 ? ' <span style="color:var(--amber)">[⚡ Noise ' + state.noise + '%' + (state.heads ? '+heads' : '') + ']</span>' : '';
+    let noiseNote = "";
+    if (state.noise > 0) {
+      noiseNote = ' <span style="color:var(--amber)"><b>Active Channel Noise (' + state.noise + '%' + (state.heads ? ' + heads' : '') + '):</b> icons are being randomly swapped/dropped in transit to test fault tolerance' + (state.heads ? ' and the Root-Category Mismatch Cliff.' : '.') + '</span>';
+    }
+    if (sumEl) sumEl.innerHTML = (GUIDE_BRIEF[state.tab] || GUIDE_BRIEF.duel) + noiseShort;
+    doingEl.innerHTML = g.doing + noiseNote;
+    claimEl.innerHTML = g.claim;
+    linksEl.innerHTML = g.links.slice(0, 2).map(function (it) {
+      return '<a class="guide-link" href="' + it[1] + '">' + it[0] + '</a>';
+    }).join("");
+  }
+
   // ------------------------------------------------------------ tab: About
   function renderBlindBadge() {
     const el = $("#blindBadge");
@@ -4005,13 +4587,18 @@ const GLYPH = {
   }
   function viewAbout() {
     const au = C.barrierAudit ? C.barrierAudit() : { concepts: C.NAMES.length, identicalSets: 0, avgJaccard: 0.53 };
-    $("#stage").innerHTML = '<div class="panel"><h2>ℹ️ About PSC-96, Credits &amp; Anti-Cheat Information Barrier</h2>' +
+    $("#stage").innerHTML = '<div class="panel"><h2>ℹ️ How PSC-96 Connects to polylithic.io &amp; the Paper Trilogy</h2>' +
+      '<p class="muted">This interactive simulator is the live browser companion to the <b>Non-Verbal Concept Alignment</b> section on <a href="../index.html" style="color:var(--cyan)">polylithic.io</a> and the 3-paper Polylithic Supercomputer (PSC) trilogy. Every control on screen directly tests a published claim:</p>' +
+      '<table class="tbl" style="margin:6px 0 8px"><thead><tr><th>Game Mechanic</th><th>What It Does</th><th>Webpage / Paper Claim</th></tr></thead><tbody>' +
+      '<tr><td><code>?MAIN[mods] | !k:SUB[mods]</code></td><td>Encodes any of 990 concepts using only 118 fixed icons (zero words).</td><td><a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> — Modular 2-bit micro-cards &amp; Lewis signaling (zero monolithic LLMs).</td></tr>' +
+      '<tr><td><code>🔒 Blind Minds (0/990 shared)</code></td><td>Guesser uses an independent knowledge graph (<code>DEC_KB</code>) with 53.04% Jaccard overlap and zero target args.</td><td><a href="../index.html" style="color:var(--cyan)">polylithic.io</a> — Proves convergence without shared clue scripts or hidden lookup tables.</td></tr>' +
+      '<tr><td><code>Noise + +heads</code></td><td>Corrupts modifier or <code>?</code> root-category icons in transit.</td><td><a href="../index.html" style="color:var(--cyan)">Negative Result</a> — Root-Category Mismatch Cliff: 96.8% matched vs. 4.2% mismatched; pivoting recovers 86.6%.</td></tr>' +
+      '<tr><td><code>🧬 Model Learning (LVQ)</code></td><td>Refines icon weights strictly from observed wire packets + spoken guesses.</td><td><a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> — Category pivoting + wire-only LVQ (Kohonen, 1988) raises blind accuracy 72.3% → 96.2%.</td></tr>' +
+      '<tr><td><code>⚔️ AI vs AI Decks</code></td><td>Pits RTX 3060, Dual Xeon Phi 7120P, Dual Tesla M40, and Tang Nano FPGA deck profiles head-to-head.</td><td><a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">Paper 02</a> &amp; <a href="../papers/technical_paper_pm_agent_architecture.html" style="color:var(--cyan)">Paper 03</a> — 100.0 GB heterogeneous fabric (23.88 µs 2-bit GEMV, 96.46% fidelity).</td></tr>' +
+      '</tbody></table>' +
       '<p class="muted"><b>Prior Work &amp; Credits:</b> The hierarchical <code>?</code> main-concept + <code>!</code> sub-concept + modifier icon communication mechanic in PSC-96 is modeled directly on the tabletop board game <b>Concept</b>, designed by <b>Alain Rivollet</b> and <b>Gaëtan Beaujannot</b> and published by <b>Repos Production</b> (Asmodee, 2013). The formal coordination framing builds on <b>David K. Lewis</b>, <i>Convention: A Philosophical Study</i> (Harvard University Press, 1969), and post-episode prototype updates adapt <b>Teuvo Kohonen</b>\'s Learning Vector Quantization (<i>LVQ</i>, 1988). PSC-96 is an independent, non-commercial research benchmark using original text categories and Unicode glyphs, and is not affiliated with or endorsed by Repos Production or Asmodee.</p>' +
-      '<p class="muted">A sender may only place icons from a fixed 118-icon board: the first slot is the <b>?</b> main concept, further slots are <b>!</b> sub-concepts, and the first icon of each slot is its head with the rest as modifiers. A receiver decodes the packet using the Frontic grammar from <code>bin/psc_concept_frontic_trace.py</code>:</p>' +
-      '<code class="wire">?CODE[FILTER,PROBABILITY,SMALL] | !1:MATH[HASH,FAST,MEMORY] | !2:RULE[ZERO,BOUNDARY,SEARCH]</code>' +
-      '<p class="muted"><b>🔒 Anti-Cheat Epistemic Barrier (Blind Asymmetric Minds):</b> The Guesser AI (<code>DEC_KB</code>) does <b>not</b> possess the Clue-Giver AI’s clue script (<code>LEX</code>) and never receives <code>target</code>. Live audit across <b>' + au.concepts + '</b> concepts: <b>' + au.identicalSets + '/' + au.concepts + '</b> identical icon sets, average Jaccard overlap <b>' + Math.round(au.avgJaccard * 1000) / 10 + '%</b>, zero Encoder slot-position tags (<code>P0/S1/S2</code>), spoken-guess-only tabletop feedback, wire-only LVQ learning, and zero candidate list in live Port 9090 prompts.</p>' +
-      '<p class="muted"><b>Honest limits:</b> the symbolic micro-card decoder scores over its independent world-knowledge vocabulary (' + C.NAMES.length + ' concepts), and modifier-only noise never touches head icons — enable “+heads” for the harsher channel. The live-swarm button sends ONLY the Frontic wire packet (no candidate list) to Port 9090 as open-vocabulary inference.</p>' +
-      '<p class="muted"><b>Art, cards &amp; code:</b> icons here are original emoji glyphs, not commercial game artwork. Prompts span 110 unthemed 9-choice cards (990 public-domain words, idioms, historical figures, myths, open-source party-game words, and PSC/CS cards). Charter v2.4: runs locally with zero monolithic LLMs.</p></div>';
+      '<p class="muted"><b>🔒 Anti-Cheat Epistemic Barrier (Blind Asymmetric Minds):</b> Live audit across <b>' + au.concepts + '</b> concepts: <b>' + au.identicalSets + '/' + au.concepts + '</b> identical icon sets, average Jaccard overlap <b>' + Math.round(au.avgJaccard * 1000) / 10 + '%</b>, zero Encoder slot-position tags (<code>P0/S1/S2</code>), spoken-guess-only tabletop feedback, and wire-only LVQ learning.</p>' +
+      '<p class="muted"><b>Honest limits:</b> the symbolic micro-card decoder scores over its independent world-knowledge vocabulary (' + C.NAMES.length + ' concepts), and modifier-only noise never touches head icons — enable “+heads” for the harsher channel. Prompts span 110 unthemed 9-choice cards (990 public-domain words, idioms, historical figures, myths, open-source party-game words, and PSC/CS cards).</p></div>';
   }
 
   // ------------------------------------------------------------ shell
@@ -4023,6 +4610,8 @@ const GLYPH = {
     const needsBoard = tab === "you" || tab === "ai" || tab === "duel";
     $("#boardPanel").style.display = needsBoard ? "" : "none";
     $("#layout").classList.toggle("single", !needsBoard);
+    const rl = $("#roleLabel");
+    if (rl) rl.textContent = tab === "you" ? "the Clue-Giver" : (tab === "ai" ? "guessing" : "a spectator");
     const hint = $("#boardHint");
     if (hint) {
       if (tab === "you") hint.textContent = "— click an icon to add to slot";
@@ -4030,16 +4619,77 @@ const GLYPH = {
       else if (tab === "duel") hint.textContent = "— lights up live per AI move";
     }
     if (tab === "you") viewYou(); else if (tab === "ai") viewAI(); else if (tab === "duel") viewDuel(); else if (tab === "lab") viewLab(); else if (tab === "learn") viewLearn(); else viewAbout();
+    renderLiveGuide();
   }
   $("#tabs").addEventListener("click", function (e) { const b = e.target.closest(".tab"); if (b) show(b.getAttribute("data-tab")); });
+  function toggleControlsDrawer() {
+    const c = $("#controls");
+    if (c) c.classList.toggle("open");
+  }
+  $("#gearBtn").addEventListener("click", toggleControlsDrawer);
+  $("#specGearBtn").addEventListener("click", toggleControlsDrawer);
+  $("#themeBtn").addEventListener("click", function () {
+    const isDark = document.documentElement.getAttribute("data-theme") === "midnight";
+    if (isDark) {
+      document.documentElement.removeAttribute("data-theme");
+      this.textContent = "🌙 Dark";
+    } else {
+      document.documentElement.setAttribute("data-theme", "midnight");
+      this.textContent = "☀️ Light";
+    }
+  });
+  function toggleMaskSecret() {
+    if (state.tab === "ai" && !state.ai.done) return;
+    state.maskSecret = !state.maskSecret;
+    if (state.lastStageInfo) renderTabletopStage(state.lastStageInfo);
+  }
+  $("#secretMaskBox").addEventListener("click", toggleMaskSecret);
+  $("#matEyeBtn").addEventListener("click", toggleMaskSecret);
+  $("#tableTopSub").addEventListener("click", function () {
+    const g = $("#liveGuide");
+    if (!g) return;
+    if (g.classList.contains("collapsed")) {
+      setGuideVisible(true);
+      g.classList.add("expanded");
+      const eb = $("#expandGuideBtn");
+      if (eb) eb.textContent = "▴ Less";
+    } else {
+      const exp = g.classList.toggle("expanded");
+      const eb = $("#expandGuideBtn");
+      if (eb) eb.textContent = exp ? "▴ Less" : "▾ Details";
+    }
+  });
+  function setGuideVisible(showIt) {
+    const g = $("#liveGuide");
+    const tb = $("#toggleGuideBtn");
+    if (!g) return;
+    g.classList.toggle("collapsed", !showIt);
+    if (tb) {
+      tb.textContent = showIt ? "🧭 Guide" : "🧭 Show Guide";
+      tb.classList.toggle("good", showIt);
+    }
+  }
+  $("#toggleGuideBtn").addEventListener("click", function () {
+    const g = $("#liveGuide");
+    if (g) setGuideVisible(g.classList.contains("collapsed"));
+  });
+  $("#minGuideBtn").addEventListener("click", function () { setGuideVisible(false); });
+  $("#expandGuideBtn").addEventListener("click", function () {
+    const g = $("#liveGuide");
+    if (!g) return;
+    const exp = g.classList.toggle("expanded");
+    this.textContent = exp ? "▴ Less" : "▾ Details";
+  });
   $("#noise").addEventListener("input", function () {
     state.noise = +this.value; $("#noiseVal").textContent = this.value + "%";
+    renderLiveGuide();
     if (state.tab === "you") renderYouDecode();
     if (state.tab === "ai") { reNoiseAI(); renderAI(); }
     if (state.tab === "duel") playDuelRound(false);
   });
   $("#heads").addEventListener("change", function () {
     state.heads = this.checked;
+    renderLiveGuide();
     if (state.tab === "you") renderYouDecode();
     if (state.tab === "ai") { reNoiseAI(); renderAI(); }
     if (state.tab === "duel") playDuelRound(false);
@@ -4080,7 +4730,25 @@ const GLYPH = {
   renderLearnBadge();
   renderBlindBadge();
   syncLearnedFromServer();
-  show("you");
+  C.importCustomPhrases([
+    "Break a Leg", "Bite the Bullet", "Under the Weather", "Spill the Beans", "Piece of Cake",
+    "Hit the Nail on the Head", "Cost an Arm and a Leg", "Once in a Blue Moon", "Burn the Midnight Oil",
+    "Barking Up the Wrong Tree", "The Ball Is in Your Court", "A Penny for Your Thoughts",
+    "Actions Speak Louder Than Words", "Better Late Than Never", "Curiosity Killed the Cat",
+    "Every Cloud Has a Silver Lining", "Let the Cat Out of the Bag", "Steal Someone's Thunder",
+    "Throw Caution to the Wind", "Walking on Thin Ice", "Elephant in the Room", "Silver Spoon",
+    "A Blessing in Disguise", "Beat Around the Bush", "Call It a Day", "Cutting Corners",
+    "Get Out of Hand", "Hang in There", "Make a Long Story Short", "Miss the Boat",
+    "No Pain No Gain", "Pull Yourself Together", "So Far So Good", "Speak of the Devil",
+    "That's the Last Straw", "Time Flies When You're Having Fun", "Under Your Nose",
+    "Wrap Your Head Around", "Zero Sum Game", "Butterfly Effect", "Occam's Razor",
+    "Trojan Horse", "Pandora's Box", "Murphy's Law", "Echo Chamber", "Glass Ceiling",
+    "Golden Ratio", "Northern Lights", "Coral Reef", "origami Crane", "Sundial",
+    "Lighthouse Keeper", "Time Capsule", "Paper Airplane", "Whispering Gallery",
+    "Morse Code", "Compass Rose", "Hourglass", "Kaleidoscope", "Pendulum Clock"
+  ], "challenge");
+  show("duel");
+  startLiveWatch();
 })();
 </script>
 </body>

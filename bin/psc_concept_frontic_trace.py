@@ -2352,12 +2352,30 @@ def export_web_payload() -> Dict:
         lexicon[name] = item
         kb_pairs = DECODER_KB.get(name) or auto_decoder_kb_for_phrase(name, item["tier"])
         decoder_kb[name] = [[ic, round(float(w), 2)] for ic, w in kb_pairs]
+    default_tournament = None
+    tourn_path = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "data", "psc_96_tournament_report.json")
+    if os.path.exists(tourn_path):
+        try:
+            with open(tourn_path, encoding="utf-8") as tf:
+                tr = json.load(tf)
+            default_tournament = {
+                "rounds_trained": tr.get("rounds_trained", 2000),
+                "ai_ids": tr.get("ai_ids", []),
+                "ablation": tr.get("ablation", {}),
+                "encoder_avg_after": tr.get("encoder_avg_after", {}),
+                "decoder_avg_after": tr.get("decoder_avg_after", {}),
+                "matrix_before": tr.get("matrix_before", {}),
+                "matrix_after": tr.get("matrix_after", {}),
+            }
+        except Exception:
+            default_tournament = None
     return {
         "icon_board": {cat: list(icons) for cat, icons in ICON_BOARD.items()},
         "cards": CONCEPT_CARDS,
         "lexicon": lexicon,
         "decoder_kb": decoder_kb,
         "polylithic_ais": POLYLITHIC_AIS,
+        "default_tournament": default_tournament,
     }
 
 
@@ -2374,13 +2392,15 @@ def render_web_data_block() -> str:
         for k, v in payload["decoder_kb"].items()
     ]
     ais_lines = [json.dumps(a, separators=(",", ":"), ensure_ascii=True) for a in payload["polylithic_ais"]]
+    tourn_js = json.dumps(payload.get("default_tournament"), separators=(",", ":"), ensure_ascii=True)
     body = (
         "{\n"
         ' "icon_board": ' + board_js + ",\n"
         ' "cards": [\n  ' + ",\n  ".join(cards_lines) + "\n ],\n"
         ' "lexicon": {\n  ' + ",\n  ".join(lex_lines) + "\n },\n"
         ' "decoder_kb": {\n  ' + ",\n  ".join(kb_lines) + "\n },\n"
-        ' "polylithic_ais": [\n  ' + ",\n  ".join(ais_lines) + "\n ]\n"
+        ' "polylithic_ais": [\n  ' + ",\n  ".join(ais_lines) + "\n ],\n"
+        ' "default_tournament": ' + tourn_js + "\n"
         "}"
     )
     return "%s\nconst PSC96_DATA = %s;\n%s" % (WEB_DATA_BEGIN, body, WEB_DATA_END)

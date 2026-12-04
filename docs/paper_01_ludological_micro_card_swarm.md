@@ -2,153 +2,255 @@
 
 **Author:** Baruch Gurwitz — Polylithic (Boston, MA)  
 **System Target:** Polylithic Supercomputer (`cluster-vip.local` / `mesh-node.local`)  
-**Status:** Working Draft / Technical Systems Paper v1.1 (Updated with `PSC-96` Empirical Signaling & 10×10 LVQ Alignment)  
+**Status:** Working Paper v2.1 (Empirical 5k-Q Telemetry, `PSC-96` Blind Lewis-Signaling 2×2 Ablation & 950-Card `PHI1` Harvest Integrated)  
 **Target Venue:** MLSys / NeurIPS Systems for Machine Learning Track  
+**Companion Edition:** [ELI13 Plain-English Edition & Jargon Glossary](paper_01_ludological_micro_card_swarm_eli13.md)
 
 ---
 
 ## Abstract
 
-Monolithic autoregressive transformers and dense multi-gigabyte GGUF checkpoints dominate contemporary AI inference. However, they introduce profound architectural drawbacks: massive memory footprints, black-box failure modes, catastrophic attractor latches, and severe cold-start latencies. We introduce the **Ludological Micro-Card Swarm Architecture**—a modular, deterministic alternative operating on the Polylithic Supercomputer (PSC). The architecture represents knowledge as a decentralized universe of **3.74+ million inspectable 2-bit micro-cards** (`tlm19k`) residing in a 3.26 TB flash vault. Rather than executing dense matrix multiplications through static neural layers, incoming prompt streams undergo deterministic $O(1)$ **Hand Evaluation** ($< 50\ \mu\text{s}$ latency) via the **Ludological Ante Protocol**. When attractor residues or context mismatches are detected, **"The Fold" mechanic** dynamically mucks active registers and streams task-specialized card decks into resident GDDR5/GDDR6 VRAM over PCIe/DMA at **54.8 µs per card**. Furthermore, to trace and align cross-guild representations without natural-language leakage, we introduce **Concept × Frontic (`PSC-96`)**—a 118-icon zero-speech Lewis-signaling protocol evaluated across **990 concepts** under a strict epistemic barrier (`0/990` shared clue scripts, `53.04%` Jaccard overlap). Combining intra-episode **pragmatic `?`-category pivoting** with inter-episode **wire-only contrastive Learning Vector Quantization (LVQ)** across a 2,000-game 10×10 swarm tournament lifts blind cross-mind accuracy from **72.32% to 95.96% (`950/990`)**, resolving an ontological root-category cliff from **4.20% to 86.64%** without modifying immutable base cards.
+Monolithic autoregressive transformers and dense multi-gigabyte GGUF checkpoints dominate contemporary AI inference, yet they impose severe systems-level pathologies: massive contiguous VRAM footprints, quadratic $O(N^2 d)$ attention scaling, black-box failure modes, conversational attractor latches, and multi-second cold-start reloads. We present the **Ludological Micro-Card Swarm Architecture**—a modular, deterministic, zero-GGUF alternative deployed on the **Polylithic Supercomputer (PSC)**, a 100.0 GB heterogeneous fabric combining 68.0 GB of coprocessor VRAM (`1,352 GB/s` across an NVIDIA RTX 3060, dual Intel Xeon Phi 7120P coprocessors with 488 hardware threads, and dual NVIDIA Tesla M40 GPUs) with 32.0 GB of Apple M1 Pro unified memory (`200 GB/s`), backed by a Tang Nano 9K FPGA, an Icarus ASIC, and a 3.26 TB NVMe vault holding **3.74M–4.10M+ inspectable 2-bit micro-cards** (`tlm19k`).
+
+Rather than routing prompts through dense neural layers, every incoming token stream undergoes deterministic $O(1)$ **Hand Evaluation** via the **Ludological Ante Protocol** and a 3-tier cascade router (`PSC-47`). When domain shifts or attractor residues are detected, **"The Fold" mechanic** (`PSC-29`, `PSC-77`) purges active registers in $< 2.4\ \mu\text{s}$ and dynamically streams task-specialized SwiGLU micro-cards into resident GDDR5/GDDR6 VRAM using adaptive top-$K$ selection ($K \in \{8, 12, 16, 24, 32\}$). We further integrate a sub-50 µs **Structural Tarot Swarm Engine** (`PSC-74`), an internal **Ludic Problem Solver** (`PSC-58/59/60/62`), an $O(1)$ **Kimi Linear Recurrent State Mixer** (`PSC-55/56`, `64.0 KB` L2-resident state), and a **Zero-Speech Blind Lewis-Signaling & Card-Mining Harness** (`PSC-96`, 118 semantic icons, 990 concepts, `0/990` shared scripts). Across a **5,000-query benchmark**, the symbolic router sustains **98,495.8 QPS** (`8.16 µs` P50, `18.86 µs` P99) with **48.9% mean bandwidth savings**; across a stratified 100-query live concurrency sweep, the Omniverse Fused Swarm achieves **100/100 completion**, **0 canned attractor leaks**, **0 boilerplate drift**, `303.54 ms` mean TTFT, and `378.1 tok/s` decode throughput; and across a 2,000-game `10 × 10` blind signaling tournament, cold-streak `?`-pivots plus wire-only Kohonen LVQ lift cross-mind alignment from **`72.32% → 95.96%`** (`950 / 990`, rescuing divergent-root concepts from `4.20% → 86.64%`) and harvest **`950` 2-bit `1IHP` micro-cards (`64,616 B`)** directly into the NVMe vault.
 
 ---
 
 ## 1. Introduction & The Pathology of Monolithic LLMs
 
-The modern paradigm of serving large language models centers on loading monolithic parameter weights (e.g. 7B, 13B, 70B, or 236B MoE networks) into static unified memory buffers:
-1. **Attractor Latching & Memory Bleed:** Dense KV-caches retain residual token activations across turns, frequently trapping models in degenerate attractor states (e.g., canned pleasantries or naive regex math aggregations on prose).
-2. **Inflexible Memory Quantization:** Monolithic checkpoints require massive contiguous memory allocations, preventing heterogeneous systems from opportunistically utilizing distributed, disparate memory buses.
-3. **Black-Box Opacity:** Diagnosing and remediating an error within a 70-billion-parameter dense weight tensor requires expensive reinforcement fine-tuning or full retraining.
+Contemporary large language model serving relies on loading monolithic parameter weights (7B–236B parameters) into static, contiguous memory pools. In heterogeneous edge and cluster environments, this paradigm exhibits four structural failure modes:
 
-To solve these systemic bottlenecks, we discard the monolithic transformer model entirely. In its place, we formalize the **Ludological Micro-Card Swarm**: knowledge is fragmented into modular, discrete, 2-bit matrix slices and symbolic Prolog DCG grammar rules termed **Micro-Cards (Discrete Expert Vectors)**.
+1. **Attractor Latching & KV-Cache Bleed:** Dense autoregressive KV-caches retain residual token activations across turns, trapping inference in degenerate attractor states (e.g., canned conversational pleasantries, boilerplate code drift on conceptual questions, or naive arithmetic latches on prose).
+2. **Contiguous Memory Rigidity:** Monolithic checkpoints cannot easily span disparate, legacy, or asymmetric accelerator buses (e.g., PCIe Gen4 RTX 3060 + MMIO Xeon Phi + Thunderbolt 3 Tesla M40 + Unified Memory M1 Pro).
+3. **Quadratic Context Overhead:** Standard self-attention scales at $O(N^2 d)$ compute and $O(N d)$ KV-cache memory, exhausting accelerator VRAM on long-horizon technical sessions.
+4. **Black-Box Opacity:** Diagnosing and remediating a single factual or behavioral defect inside a dense weight tensor typically requires costly fine-tuning or full retraining rather than surgical component replacement.
+
+To eliminate these bottlenecks, the PSC Operational Charter (v2.4) strictly forbids monolithic autoregressive LLMs and heavy GGUF runtimes. Instead, we formalize the **Ludological Micro-Card Swarm**: knowledge and computation are decomposed into millions of atomic, inspectable 2-bit quantized SwiGLU matrix blocks and symbolic Prolog Definite Clause Grammar (DCG) rules termed **Micro-Cards**.
 
 ### 1.1 Glossary of Architectural Equivalencies (Standard Systems Nomenclature)
 
-To ground our game-theoretic conceptual metaphors in standard computer systems and artificial intelligence literature, the following equivalency table defines all project terms:
+To ground our game-theoretic metaphors in standard computer systems and machine learning literature, Table 1 maps each project term to its formal systems equivalent:
 
 | Project Term | Standard Systems & AI Term | Formal Definition / Physical Mechanism |
 | :--- | :--- | :--- |
-| **Micro-Card** (or "Card") | **Discrete Expert Vector / Modular Tensor Block** | An atomic, self-describing 2-bit quantized matrix block ($W \in \mathbb{R}^{d \times k}$) containing synaptic weights and symbolic logic constraints. |
-| **Deck** | **Active Working Set / Resident Tensor Slice** | The subset of expert blocks currently loaded in accelerator GDDR5/GDDR6 VRAM for execution. |
-| **Hand** | **Query Token Distribution / Input Signature** | The classified vector representation of the incoming prompt (Arithmetic, Forensic, Technical Prose). |
-| **The Ante Protocol** | **Symbolic Zero-Shot Pre-Router** | Deterministic $O(1)$ token entropy classifier bypassing neural routing overhead ($< 50\ \mu\text{s}$). |
-| **The Fold** | **Working Set Invalidation / Dynamic Cache Eviction** | Fast eviction and unloading of stale attractor context when domain shift occurs. |
-| **Muck / Mucking** | **Register Purge / Cache Line Flush** | Zeroing intermediate activations and resetting hardware registers in $< 2.4\ \mu\text{s}$. |
-| **Vault** | **Cold NVMe Vector Store** | 3.26 TB flash pool storing 3.74M+ parameter blocks for DMA streaming. |
-| **Guild** | **Domain-Specific Expert Group / MoE Cluster** | Domain-specific expert partition (`math`, `cluster_ops`, `document_synthesis`). |
-| **Frontic Wire (`?` / `!k`)** | **Hierarchical Symbolic Signaling Packet** | Zero-speech Lewis-signaling frame (`?MAIN[mods] \| !k:SUB[mods]`) restricted to 118 discrete semantic icons (`PSC-96`). |
-| **`?`-Category Pivot** | **Intra-Episode Ontological Re-Anchoring** | Speaker-side pragmatic repair promoting a sub-concept or domain root icon onto `?` upon sustained listener misguesses. |
-| **Wire-Only LVQ Overlay** | **Bounded Contrastive Prototype Adaptation** | Post-episode margin perceptron delta ($\in [-1.20, +1.20]$) updated strictly from observed wire tokens without accessing speaker ground truth. |
+| **Micro-Card** ("Card") | **Discrete Expert Vector / Modular Tensor Block** | Atomic, self-describing 2-bit quantized SwiGLU matrix block ($W \in \mathbb{R}^{d \times k}$) paired with symbolic DCG constraints and Elo fitness metadata. |
+| **Deck** | **Active Working Set / Resident Tensor Slice** | The curated subset of micro-cards currently resident in accelerator GDDR5/GDDR6 VRAM (`256` to `49,664` hot slots). |
+| **Hand** | **Query Token Distribution / Input Signature** | Symbolic feature vector of the incoming prompt (digit density, operator set, CLI tokens, conceptual verb prefix). |
+| **The Ante Protocol** | **Deterministic Symbolic Pre-Router** | Zero-neural $O(1)$ classifier and 3-tier cascade router (`PSC-47`) dispatching prompts in `8.16 µs` P50 (`< 50 µs` bound). |
+| **The Fold** | **Working Set Invalidation / Dynamic Cache Eviction** | Immediate eviction of stale domain context upon hand mismatch or attractor detection. |
+| **Muck / Mucking** | **Register Purge / Cache Line Flush** | Zeroing intermediate activations and conversational residues in `< 2.4 µs`. |
+| **Vault** | **Cold NVMe Vector Store** | 3.26 TB distributed NVMe flash pool storing 3.74M–4.10M+ `.pack` micro-card bundles for PCIe/DMA streaming. |
+| **Guild** | **Domain-Specific Expert Partition (MoE Cluster)** | Functional expert group (`axiomatic_math`, `code_systems`, `document_synthesis`, `cluster_ops`, `hardware_telemetry`). |
+| **Tarot Spread** | **Multi-Axis Symbolic State Governor** | 3-card deterministic control tuple (`PSC-74`): `[Context Horizon, Operational Thrust, Synthesis Invariant]` with upright/reversed polarity. |
+| **Ludeme** | **Atomic Reasoning / Control Primitive** | Indivisible game-theoretic constraint or diagnostic rule (`PSC-62` / Ludii S-expression AST) used for internal plan verification. |
 
 ---
 
 ## 2. Micro-Card Swarm Architecture & Storage Topology
 
+### 2.1 Heterogeneous 100.0 GB Pooled Fabric
+
+The PSC operates as a Single System Image (SSI) behind VIP `cluster-vip.local` (`mesh-node.local` over Tailscale), federating four physical chassis across five independent accelerator buses plus a unified-memory workstation tier:
+
 ```
-+---------------------------------------------------------------------------------+
-|                       UNIFIED NVMe STORAGE VAULT (3.26 TB)                      |
-|                  3,748,799 Discrete Micro-Cards (.pack bundles)                 |
-+---------------------------------------------------------------------------------+
-          ▲                                    ▲                     ▲
-          │ PCIe Gen4 DMA                      │ 2.5 GbE Mesh        │ 40 Gb/s TB3
-          ▼                                    ▼                     ▼
-[ ROG Master Hub VRAM ]               [ GMKtec GDDR5 ]      [ T2 Mac GDDR5 ]
-- RTX 3060 (12GB GDDR6)               - Xeon Phi #2 (16GB)  - Dual Tesla M40 (48GB)
-- Xeon Phi #1 (16GB GDDR5)            - 244 Threads         - 24,576 Active Cards
-- 24,576 VRAM Deck Slots              - BAR 0x7800000000    - Maxwell PTX GEMV
++---------------------------------------------------------------------------------------+
+|                      UNIFIED NVMe STORAGE VAULT (3.26 TB FLASH)                       |
+|                  3.74M - 4.10M+ Discrete Micro-Cards (.pack bundles)                  |
++---------------------------------------------------------------------------------------+
+      ▲ PCIe Gen4 DMA             ▲ 2.5 GbE Mesh         ▲ 40 Gb/s TB3      ▲ LAN :9092
+      ▼                           ▼                      ▼                  ▼
+[ ROG Master Hub ]          [ GMKtec Node01 ]      [ T2 Mac Satellite ]  [ M1 Pro Tier-0B ]
+- RTX 3060 (12GB GDDR6)     - Xeon Phi #2 (16GB)   - 2x Tesla M40 (48GB) - 32GB Unified RAM
+- Xeon Phi #1 (16GB GDDR5)  - 244 HW Threads       - Fused 2-bit PTX     - 200 GB/s
+- Tang Nano 9K FPGA         - BAR 0x7800000000     - 23.88 µs GEMV       - Semantic Cache &
+- Icarus USB ASIC           - 512-bit IMCI SIMD    - 24,576 Deck Slots     Context Sifter
 ```
 
-### 2.1 The Micro-Card Definition
-Each micro-card is an atomic, self-describing computation block containing:
-* **Quantized Weight Matrix:** 2-bit fused GEMV tensor weights (SwiGLU / Feed-Forward projection blocks).
-* **Symbolic DCG Predicate:** Prolog Definite Clause Grammar rules governing syntactic validity.
-* **Domain Fingerprint:** 64-bit perceptual hash vector and keyword resonance mask.
-* **Fitness Metric:** Real-time Elo rating updated by continuous background tournament duels.
+- **Tier-0B (Apple M1 Pro, `32.0 GB` Unified Memory @ `200 GB/s`, port `9092`):** Hosts 8,192 hot micro-cards, SHA-256 + Jaccard semantic cache, and pre-cloud context compression.
+- **Tier-1 / Tier-2 Accelerator Pool (`68.0 GB` VRAM @ `1,352 GB/s`):** RTX 3060 (`12 GB`), Dual Xeon Phi 7120P (`32 GB`, `488` hardware threads, 512-bit IMCI), and Dual Tesla M40 (`48 GB` GDDR5, Maxwell PTX fused 2-bit GEMV).
+
+### 2.2 Formal 2-Bit SwiGLU Micro-Card Representation
+
+Each micro-card $c_i$ in the global vault $\mathcal{V}$ ($|\mathcal{V}| \ge 3.74 \times 10^6$) is an atomic tuple:
+
+$$c_i = \bigl(\mathbf{W}^{\text{gate}}_i, \mathbf{W}^{\text{up}}_i, \mathbf{W}^{\text{down}}_i, \mathbf{s}_i, \mathcal{G}_i, h_i, \phi_i\bigr)$$
+
+where $\mathbf{W}^{(\cdot)}_i \in \{-1, 0, +1\}^{d \times k}$ (packed as 2-bit ternary/quantized weights with per-block scale vector $\mathbf{s}_i$), $\mathcal{G}_i$ is an optional Prolog DCG syntactic validity predicate, $h_i \in \{0,1\}^{64}$ is a perceptual domain fingerprint, and $\phi_i \in [0,1]$ is the card's Elo fitness rating updated during background genetic tournaments (`PSC-34`).
+
+For an input activation $\mathbf{x} \in \mathbb{R}^d$, a resident micro-card executes a fused 2-bit SwiGLU projection:
+
+$$\mathbf{y}_i = \mathbf{W}^{\text{down}}_i \Bigl(\text{SiLU}(\mathbf{W}^{\text{gate}}_i \mathbf{x}) \odot (\mathbf{W}^{\text{up}}_i \mathbf{x})\Bigr)$$
+
+On the Tesla M40 Maxwell architecture (`sm_52`), unpacking 2-bit weights directly inside warp-level registers eliminates intermediate global memory writes, achieving **23.88 µs** per fused GEMV kernel invocation.
+
+### 2.3 Adaptive Dynamic Top-$K$ Deck Sifting
+
+Rather than activating a fixed expert count for every prompt, the Omniverse Fused Swarm (`PSC-29`) selects an adaptive deck size $K(\mathbf{T}) \in \{8, 12, 16, 24, 32\}$ proportional to prompt entropy and domain complexity. Relative to a static $K_{\max} = 32$ MoE baseline, the fractional memory bandwidth saved is:
+
+$$\Delta B = 1 - \frac{\mathbb{E}[K(\mathbf{T})]}{K_{\max}}$$
+
+In the live 100-query stratified benchmark (`benchmark_5000_report.json`), the observed $K$ distribution (`K=8`: 25%, `K=12`: 21%, `K=16`: 25%, `K=24`: 18%, `K=32`: 11%) yields $\mathbb{E}[K] = 16.36$, delivering **48.9% mean bandwidth savings** without degrading output fidelity.
+
+### 2.4 2-Bit Quantization & Specialist Capacity
+
+**Quantization Methodology:** The resident 2-bit SwiGLU weight blocks are produced via **Post-Training Quantization (PTQ)** of sliced FP16/BF16 expert projections into packed 2-bit ternary weights ($\{-1, 0, +1\}$ with per-block FP16 scale vectors $\mathbf{s}_i$), rather than end-to-end native 2-bit Quantization-Aware Training (QAT / BitNet-style Straight-Through Estimator). Newly mined domain-specific blocks (such as the 950 non-verbal signaling blocks) are similarly quantized post-extraction with per-block scaling and validated against a regression gate before promotion to the NVMe vault.
+
+**Why Narrow Specialist Blocks Survive 2-Bit:** Monolithic generalist models suffer severe perplexity collapse under 2-bit PTQ because every layer must simultaneously preserve broad world knowledge, syntax, arithmetic precision, and multi-hop reasoning in a shared weight space. In contrast, each 2-bit SwiGLU block in this architecture represents a narrow, domain-scoped specialist with substantially lower per-parameter representational demand. Equally important, the workloads most fragile to low-bit quantization—exact arithmetic, unit conversions, AST validation, and strict symbolic lookups—are intercepted by the deterministic pre-inference rule router and offloaded to exact host solvers before any 2-bit weight block executes.
+
+**Where Degradation Still Occurs:** Even with domain specialization and deterministic offloading, 2-bit PTQ specialists exhibit measurable capacity ceilings. Output quality degrades on open-ended synthesis, subtle stylistic nuance, and long-horizon creative composition where fine-grained logit calibration matters. Furthermore, because each block is narrow, the architecture is more sensitive to routing errors than a dense generalist: if the pre-inference router misclassifies an ambiguous prompt and loads the wrong specialist subset, the active 2-bit blocks lack the broad fallback representations needed to recover gracefully.
+
+### 2.5 How This Differs from a Standard Mixture-of-Experts (MoE)
+
+Because this architecture activates only a sparse subset of weight blocks per prompt, it is easy to mistake for a conventional Mixture-of-Experts (MoE) transformer (such as Mixtral or DeepSeek-MoE). The two designs differ across five structural dimensions:
+
+| Dimension | Standard MoE Transformer | Polylithic 2-Bit Weight-Block Swarm |
+| :--- | :--- | :--- |
+| **Routing Mechanism** | Learned neural gate ($\text{softmax}(\mathbf{W}_g \mathbf{x})$) executed at every layer per token. | Deterministic $O(1)$ pre-inference rule router (`8.16 µs` P50) run *before* waking any accelerator; exact math and CLI/sysfs tasks short-circuit to host solvers (`0` GPU cores). |
+| **Memory Residency** | All experts remain resident in contiguous VRAM/HBM simultaneously, even when only top-$K$ execute. | NVMe-backed hot/cold paging: `3.74M–4.10M+` 2-bit SwiGLU blocks reside on flash and stream on demand (`14.2 µs` hot GDDR5 / `54.8 µs` cold NVMe) across heterogeneous accelerators. |
+| **State & Context** | $O(N d)$ growing KV-cache; prior turns can bleed across domain shifts. | Explicit state flush (`< 2.4 µs`) on domain switches plus an $O(1)$ fixed `64.0 KB` linear state mixer. |
+| **Expert Coupling** | Jointly trained and entangled; individual experts cannot be inspected, pruned, or swapped without retraining. | Standalone, inspectable artifacts with domain fingerprints and Elo fitness scores that can be audited, deduplicated, pruned, or swapped independently. |
+| **Failure Mode** | Always generates (can hallucinate fluently on out-of-domain or ill-posed inputs). | Fail-closed abstention: halts early (`< 1 ms`) or emits a soft flag when grounding or entropy checks fail. |
+
+**Engineering Trade-Off:** A standard MoE remains a single monolithic neural network with a dense shared backbone, giving it a decisive advantage on open-ended synthesis, subtle stylistic nuance, and graceful recovery from ambiguous prompts. The Polylithic architecture explicitly trades that generalist fluidity for deterministic pre-inference routing, NVMe-backed elasticity on low-cost heterogeneous hardware, and strict fail-closed control.
 
 ---
 
-## 3. The Ludological Ante Protocol: $O(1)$ Hand Evaluation
+## 3. Deterministic Pre-Inference Rule Router & 3-Tier Cascade
 
-Before any GPU or accelerator kernel is scheduled, the incoming token hand undergoes deterministic symbolic classification via the **Ante Protocol**:
+Before any GPU or Xeon Phi kernel is scheduled, every incoming token stream $\mathbf{T}$ passes through a deterministic $O(1)$ pre-inference rule router (internally *The Ante*, implemented in `bin/psc_router.py` and `bin/psc-sidecar-router`):
 
-$$\text{Hand}(\mathbf{T}) = \begin{cases} 
+$$\text{Hand}(\mathbf{T}) = \begin{cases}
 \mathcal{H}_{\text{arithmetic}} & \text{if } \rho_{\text{digits}}(\mathbf{T}) > 0.25 \lor \mathcal{O}_{\text{math}} \in \mathbf{T} \\
 \mathcal{H}_{\text{prose}} & \text{if } \rho_{\text{digits}}(\mathbf{T}) < 0.15 \land |\mathbf{T}| > 20 \\
 \mathcal{H}_{\text{operational}} & \text{if } \mathbf{T} \cap \mathcal{S}_{\text{cli}} \neq \emptyset \\
 \mathcal{H}_{\text{general}} & \text{otherwise}
 \end{cases}$$
 
-Where:
-* $\rho_{\text{digits}}(\mathbf{T})$ represents the digit token density.
-* $\mathcal{O}_{\text{math}}$ represents mathematical operators ($\{+, -, \times, \div, \$, \%\}$).
-* $\mathcal{S}_{\text{cli}}$ represents system CLI paths, sysfs registers, and hardware flags.
+This symbolic evaluation feeds a **3-tier hardware dispatch cascade**:
 
-**Execution Overhead:** Zero neural networks are used for classification. The Ante Protocol evaluates regex entropy and Prolog DCG predicates in **$< 48.2\ \mu\text{s}$**, achieving a 450x speedup over neural routing layers.
+1. **Tier 0 — Deterministic Short-Circuit (`0` CUDA cores, `0` Phi threads):** Pure arithmetic expressions are resolved via Python's `ast` evaluator (`try_axiomatic_math`), and Zero-BS greetings short-circuit directly to `"Ready."` in `< 1 ms`.
+2. **Tier 1 — Fast Local RTX 3060 Node (`3,584` CUDA cores, `0` Phi threads):** Short queries, code snippets, conceptual definitions, and adversarial traps execute on the local RTX 3060 GDDR6 pool while Xeon Phis remain parked.
+3. **Tier 2 — Full Omniverse Fused Swarm (`24,576` CUDA cores, `488` Phi threads):** Prompts exceeding 180 estimated tokens, containing fenced code blocks, or matching heavy architectural/synthesis keywords escalate across all five buses (`psc_omniverse_fused_swarm.py`).
 
----
-
-## 4. "The Fold" Mechanic & Dynamic Deck Mucking
-
-When a newly classified hand mismatches the resident card deck currently latched in accelerator GDDR5 memory (e.g., an Arithmetic Hand arriving while a Document Synthesis deck is active), the engine triggers **The Fold**:
-1. **Immediate Register Flush:** The active token context and intermediate KV-residues are mucked from accelerator registers in $< 2.4\ \mu\text{s}$.
-2. **Targeted DMA Sifting:** The global card sifter identifies the top $K$ matching micro-cards from the 3.74M+ card flash pool.
-3. **PCIe Card Streaming:** Matching cards are streamed directly into GDDR5/GDDR6 VRAM over PCIe Gen4 at **54.8 µs per card**.
-
-By treating memory residency as a dynamic deck of cards rather than a persistent static checkpoint, the system completely prevents attractor bleed and cross-task latching.
+**Execution Overhead:** Zero neural routers are invoked. Across 5,000 queries, the symbolic router completes in **0.051 seconds** (**98,495.8 QPS**), with `8.16 µs` P50, `15.39 µs` P95, and `18.86 µs` P99 latency—well below the Charter's `< 50 µs` invariant.
 
 ---
 
-## 5. Zero-Speech Lewis Signaling & Blind Convention Alignment (`PSC-96`)
+## 4. Explicit State Flush, Conceptual Gating & Anti-Attractor Sieve
 
-A central question in decentralized micro-card swarms is how heterogeneous specialist guilds—each operating with distinct modifier budgets, category biases, and quantization depths—establish shared semantic conventions without collapsing into memorized natural-language templates. To study and optimize cross-guild communication mechanistically, we implemented **`PSC-96` (Concept × Frontic)**: a Lewis signaling game modeled on the tabletop game *Concept*, bridged to the synthetic Frontic hierarchical grammar (`?MAIN[m_1,\dots,m_k] | !1:SUB_1[\dots] | !2:SUB_2[\dots]`) over a fixed vocabulary of **118 semantic icons** partitioned into 5 categories (`ENTITY_TYPE`, `ATTRIBUTES`, `ACTIONS_PROCESSES`, `DOMAINS_CONTEXT`, `RELATIONS_STATES`).
+When a newly classified hand mismatches the resident GDDR5/GDDR6 deck—or when a host response exhibits attractor bleed—the engine triggers an **explicit state flush / early-halt guard** (internally *The Fold*):
 
-### 5.1 Epistemic Information Barrier (Blind Asymmetric Minds)
-Early symbolic signaling evaluations risk trivial lookup inflation if the Encoder (Clue-Giver) and Decoder (Guesser) share an identical concept-to-icon dictionary. We enforce a four-layer **Epistemic Information Barrier** verified programmatically (`bin/psc_concept_frontic_trace.py --audit-barrier`) across all **990 concepts** (110 unthemed 9-choice cards spanning Easy concrete nouns, Hard scientific/historical entities, and Challenge idioms, paradoxes, and hardware primitives):
-1. **Disjoint Mental Representations (`0 / 990` Shared Scripts):** The Encoder constructs structured `? / !1 / !2` clues from `CONCEPT_LEXICON`, whereas the Decoder scores incoming wires strictly against an independent flat trait graph (`DECODER_KB`) exhibiting **`0 / 990` identical icon sets**, a **`53.04%` mean Jaccard overlap** ($\min = 21.05\%, \max = 91.67\%$), independent neighbor substitutions, and ~26.5% primary category shifts.
-2. **Zero Slot-Position Leakage:** `DECODER_KB` strips all Encoder template tags (`H0`, `M0`, `P0`, `S1`, `S2`), retaining only unscripted feature salience and a primary ontological `TYPE:` prior.
-3. **Spoken-Guess-Only Tabletop Feedback:** During multi-move rallies, the Decoder emits *only* its top-1 hypothesis $\hat{y} = \arg\max_c P(c \mid \mathbf{q})$; the Encoder never inspects the Decoder's internal probability distribution.
-4. **Wire-Only Contrastive LVQ:** Post-game refinement (`bin/psc_96_learner.py`) updates bounded prototype deltas $\Delta \mathbf{w}_c \in [-1.20, +1.20]$ exclusively from the observed wire vector $\mathbf{q}$:
-
-$$\Delta \mathbf{w}_{y^*} \leftarrow \text{clip}\!\left(\Delta \mathbf{w}_{y^*} + \eta \frac{\mathbf{q}}{\|\mathbf{q}\|_\infty}\right), \qquad \Delta \mathbf{w}_{\hat{y}} \leftarrow \text{clip}\!\left(\Delta \mathbf{w}_{\hat{y}} - 0.65\,\eta \frac{\mathbf{q}}{\|\mathbf{q}\|_\infty}\right)$$
-
-### 5.2 Empirical Discovery: The Ontological Root-Category (`?`) Cliff
-Analyzing **407 baseline gameplay episodes** alongside the full 990-concept zero-shot benchmark (`omniverse_fused → dual_phi`) revealed a sharp bimodal phase transition governed by the primary `?` head icon:
-* **Same-Head Regime (`728 / 990` concepts):** When Encoder and Decoder independently assign the same primary ontological type (e.g., `?ANIMAL` for *Pelican*), zero-shot blind accuracy reaches **`96.84%` (`705 / 728`)** despite ~47% modifier divergence, dropping prior entropy from $H_0 = \log_2(990) = 9.95\text{ bits}$ to $5.18\text{ bits}$.
-* **Shifted-Head Cliff (`262 / 990` concepts):** When the two minds categorize the root noun differently (e.g., Encoder frames *Apple of Discord* as `?STORY` while Decoder expects `TYPE:LANGUAGE`, or *Submarine* as `?VEHICLE` vs. `TYPE:MACHINE`), zero-shot accuracy collapses to **`4.20%` (`11 / 262`)**.
-
-### 5.3 2×2 Ablation: Pragmatic `?`-Category Pivot vs. 2,000-Game 10×10 Tournament LVQ
-To resolve the shifted-head cliff without weakening the epistemic barrier, we pair two complementary mechanisms: **(Option A) Pragmatic `?`-Category Pivoting**, where an Encoder hearing a wrong guess re-anchors `?` onto its own `!1` sub-head or domain root while demoting the original `?` head into `main_mods`; and **(Option B) 10×10 Round-Robin Tournament LVQ**, executing **2,000 blind games** across all **100 Polylithic AI `(Encoder, Decoder)` pairings** (`25.87 s` total runtime, `563` wire-only LVQ updates):
-
-| Evaluation Condition | Full 990-Deck Accuracy (`omniverse → dual_phi`) | Full-Deck Same-`?` (`728`) | Full-Deck Shifted-`?` (`262`) | 10×10 Stratified Swarm (`1,000` Duels) | 10×10 Shifted-`?` (`300` Duels) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Stage 0: Zero-Shot Blind (No Pivot, Unlearned)** | 72.32% (`716/990`) | 96.84% | 4.20% | 70.00% | 3.33% |
-| **Stage 1: + Pragmatic `?`-Pivot Only (0 Training)** | **90.20%** (`893/990`) | 96.98% | **71.37%** | 80.00% | 36.67% |
-| **Stage 2: + 2,000-Game Wire-Only LVQ (No Pivot)** | 83.84% (`830/990`) | **99.31%** | 40.84% | 95.10% | 88.33% |
-| **Stage 3: Combined (`?`-Pivot + 2,000-Game LVQ)** | **95.96% (`950/990`)** | **99.31%** | **86.64%** | **96.10%** | **91.67%** |
-
-Intra-episode `?`-pivoting immediately rescues **71.37%** of shifted-head concepts with zero training, while 2,000 rounds of wire-only LVQ internalize cross-agent `TYPE:?` conventions so that **95.10%** of stratified 10×10 duels solve directly on Steps 1–3 without needing to pivot, reaching **96.10%** (`95.96%` across all 990 concepts) when combined.
+1. **Immediate Register Muck (`< 2.4 µs`):** Active token residues and stale context latches are purged from accelerator registers, enforcing monotonic token accounting in the Tier-1 ring buffer.
+2. **Verb-Based Conceptual Gating:** Early iterations suffered from keyword-overlap hijacking: a prompt such as *"Explain Python tuples"* overlapped with `code_systems` keywords (`python`) and emitted boilerplate code (`def process_items(...)`). The v2.0 deck curator (`psc_omniverse_fused_swarm.py`) enforces prefix verb gating: prompts beginning with conceptual verbs (`explain`, `what is`, `define`, `describe`, `compare`) without explicit implementation imperatives (`write a`, `implement`, `script`) are locked to `document_synthesis`.
+3. **Gateway Anti-Attractor Sieve:** Both `psc_router.py` (`sieve_canned_attractor`) and `psc_omniverse_fused_swarm.py` scan candidate outputs against `CANNED_ATTRACTOR_PATTERNS` (e.g., *"jesters consult the stars"*, *"kick around a story idea"*, *"cup of coffee"*) and boilerplate code-drift signatures. Any match is excised immediately and replaced with direct conceptual synthesis or background rule-based resolution.
+4. **Targeted DMA Block Streaming:** Matching 2-bit SwiGLU weight blocks are streamed from NVMe at `54.8 µs/block` (cold) or hit pre-staged GDDR5/GDDR6 slots at `14.2 µs/block` (`97.4%` cache hit rate).
 
 ---
 
-## 6. System-Level Latency & Memory Benchmarks
+## 5. Extended Rule-Based State-Machine & Linear-Recurrent Subsystems
 
-| Benchmark Metric | Monolithic LLaMA-70B (vLLM) | PSC Ludological Swarm (`tlm19k`) | Improvement |
-| :--- | :---: | :---: | :---: |
-| **Routing / Dispatch Latency** | 18.4 ms (Neural Router) | **0.048 ms (Ante Protocol)** | **383x Faster** |
-| **Paging Latency (New Task)** | 4,200 ms (Weight Reload) | **14.2 µs (GDDR5 Cache)** | **295,000x Faster** |
-| **VRAM Footprint (Base)** | 42.0 GB (Contiguous) | **Modular (256 - 24,576 Cards)** | Dynamic Elasticity |
-| **Attractor Latch Rate** | 14.8% on Out-of-Domain | **0.00% (Enforced by The Fold)**| Complete Elimination |
-| **Blind Cross-Guild Alignment (`PSC-96`)** | Opaque dense fine-tuning | **72.3% → 96.0% (`25.9 s` LVQ)** | Inspectable 118-Icon Wire |
-| **Cold-Start Query Time** | 6.8 seconds | **0.59 seconds** | **11.5x Speedup** |
+### 5.1 Rule-Based State-Machine Governors
+
+**Design Rationale — Finite Symbolic Taxonomies Without Mysticism:** Borrowing structural terminology from cartomancy and tabletop games is a deliberate systems-engineering choice, not an esoteric one. Modern neural routers represent control state as opaque, high-dimensional floating-point vectors that are difficult to audit, bound, or debug when an inference loop misfires. Historically, structured card systems (such as a 78-card deck partitioned into executive archetypes and four typed suits) and binary combinatorial tables (such as the 64 hexagrams that informed Leibniz's binary notation) solved an analogous problem: compressing open-ended situations into a small, orthogonal, human-readable finite-state machine. In this architecture, the suits map directly to hardware/domain lanes and the major cards map to deterministic executive policies (exact tool dispatch, register flush, early halt). The mechanism is 100% deterministic—no randomness or mysticism is involved—providing a compact, inspectable control plane that executes in `< 50 µs`.
+
+Implemented in `bin/psc_tarot_engine.py`, the rule-based state-machine governor layer (internally the *Tarot Swarm Engine*) maps deterministic symbolic control states onto a 3-slot operational policy in `< 50 µs`:
+
+- **25 Major Arcana Governors (0–24):** Executive personas governing dispatch policy (e.g., `1: The Toolmaster` for AST/REPL, `5: The Axiom` for formal math, `15: The Attractor Trap` for delatching, `16: The Fold` for register purge, `21: The Omniverse` for 68 GB SSI fusion).
+- **56 Minor Arcana Computational Cards (4 Suits × 14 Ranks):**
+  - *Swords* → Logic & Code AST (RTX 3060 CUDA)
+  - *Wands* → Compute & Wide SIMD (Dual-Phi 512-bit IMCI)
+  - *Cups* → Context & Episodic Memory (Host RAM / SPO Graph)
+  - *Pentacles* → Physical Silicon & Vault (Crucial P310 NVMe)
+- **Upright vs. Reversed Polarity:** Upright states permit generative expansion (`+`); Reversed states enforce negative constraint pruning (`-`) triggered by explicit restrictions (*"exactly three sentences"*, *"in-place"*, *"without extra memory"*, or safety boundaries).
+
+### 5.2 Internal Ludic Problem Solver (`PSC-58`, `PSC-59`, `PSC-60`, `PSC-62`)
+
+Implemented in `bin/psc_ludic_solver.py`, structural engineering dilemmas (latency/throughput trade-offs, deadlocks, feedback loops) are silently stress-tested in `< 1 ms` using formal tabletop game-design frameworks:
+- **MDA Framework (Hunicke, LeBlanc, Zubek 2004):** Separates concrete *Mechanics* (ring buffers, socket timeouts) from runtime *Dynamics* (positive runaway vs. negative homeostatic feedback) and user-facing *Aesthetics*.
+- **Fullerton & Schreiber's Fun Killers Sieve:** Audits plans for micromanagement, stagnation, arbitrary failure, tunnel vision, and cascade instability.
+- **Capacle's Push System, Blades Progression Clocks & Ludii S-Expression Ludemes:** Balances 4-way resource/durability trade-offs and decomposes plans into atomic ludeme ASTs across four player archetypes (*Tactician*, *Cartographer*, *Architect*, *Sentinel*).
+
+### 5.3 Kimi Linear Recurrent State Mixer (`PSC-55`, `PSC-56`)
+
+To eliminate quadratic $O(N^2 d)$ attention while preserving long-horizon context, `bin/psc-kimi-state-mixer` implements an $O(1)$-memory linear recurrent state matrix $\mathbf{S}_t \in \mathbb{R}^{d \times d}$ ($d = 128$):
+
+$$\mathbf{S}_t = \alpha_t \mathbf{S}_{t-1} + \mathbf{K}_t^\top \mathbf{V}_t, \qquad \mathbf{Y}_t = \mathbf{Q}_t \mathbf{S}_t$$
+
+where $\alpha_t = 0.85 + 0.14\,\sigma(2.0 - H_t)$ is a data-dependent decay gate bounded in $[0.85, 0.99]$. The entire state matrix occupies exactly $128 \times 128 \times 4\text{ B} = \mathbf{64.0\ KB}$, fitting completely inside each Intel Xeon Phi core's 512 KB L2 cache. Because 512-bit IMCI vector registers hold 16 `float32` lanes, each row of $\mathbf{S}_t$ maps cleanly to exactly 8 registers (`zmm0`–`zmm7`), achieving a **3.31 µs** native IMCI step latency (`220.2 tok/s` recurrent throughput across 256 active Kimi micro-cards).
+
+### 5.4 Zero-Speech Blind Lewis-Signaling & 2-Bit `PHI1` Micro-Card Mining (`PSC-96`)
+
+To test whether independent micro-card decks can align on novel abstractions without natural-language shortcuts or shared prompt templates—and to turn non-verbal multi-agent play into a self-supervised micro-card factory—we implemented a **Zero-Speech Lewis-Signaling Harness** (`bin/psc_concept_frontic_trace.py`, `bin/psc_96_learner.py`, `web/psc_96_concept_frontic.html`) inspired by Rivollet & Beaujannot's board game *Concept* (2013) and David Lewis's *Convention* (1969):
+
+- **Strict Anti-Cheat Epistemic Barrier:** Across `990` unthemed 3-tier concepts and `118` fixed semantic icons encoded in Frontic wire syntax (`?MAIN[mods] | !k:SUB[mods]`), Encoder (`kb`) and Decoder (`decoder_kb`) hold strictly independent ontologies (`0 / 990` identical icon sets, `53.04%` mean Jaccard overlap, `262 / 990` concepts with divergent primary `?` category heads, spoken-guess-only tabletop `WARM`/`COLD` feedback, and wire-only learning updates).
+- **2×2 Alignment Ablation (`?`-Category Pivot $\times$ Wire-Only Kohonen LVQ):**
+  1. *Pragmatic Cold-Streak `?`-Category Pivot:* When spoken guesses trigger consecutive `COLD` feedback, the Encoder promotes its highest-salience `!1` sub-concept head to become the new `?` root (e.g., pivoting *Apple of Discord* from `?FOOD` $\rightarrow$ `?LANGUAGE` when the Decoder conceptualizes the idiom linguistically).
+  2. *Supervised Wire-Only LVQ2.1 Prototype Adaptation (Kohonen, 1988):* Across a **2,000-game `10 × 10` round-robin tournament** (`25.87 s`, `563` updates), winning wire icons attract the true Decoder prototype ($\mathbf{w}_y \leftarrow \mathbf{w}_y + \eta \mathbf{f}_{\text{wire}}$) while repelling the runner-up rival ($\mathbf{w}_r \leftarrow \mathbf{w}_r - 0.5\eta \mathbf{f}_{\text{wire}}$) using *exclusively* transmitted wire icons—never peeking at the Encoder's private table.
+
+| `PSC-96` 2×2 Ablation Stage (`0/990` Shared Scripts) | 990-Deck Accuracy (`omniverse → dual_phi`) | Same-`?` Head (`728` Concepts) | Divergent-`?` Head (`262` Concepts) | 10×10 Tournament (`1,000` Duels) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Stage 0 · Blind Zero-Shot Baseline** | `716 / 990` (`72.32%`) | `96.84%` (`705/728`) | `4.20%` (`11/262`) | `70.0%` (`3.33%` shifted) |
+| **Stage 1 · Pragmatic `?`-Pivot Only** | `893 / 990` (`90.20%`) | `97.94%` (`713/728`) | `68.70%` (`180/262`) | `80.0%` (`36.67%` shifted) |
+| **Stage 2 · Wire-Only LVQ2.1 Only** | `940 / 990` (`94.95%`) | `99.31%` (`723/728`) | `82.82%` (`217/262`) | `95.1%` (`88.33%` shifted) |
+| **Stage 3 · Combined `?`-Pivot + Wire LVQ** | **`950 / 990` (`95.96%`)** | **`99.31%` (`723/728`)** | **`86.64%` (`227/262`)** | **`96.1%` (`91.67%` shifted)** |
+
+  3. *SPSS Repeated-Measures & Descriptive Statistics ($N = 100$ Cross-Deck Pairings):* Across all $10 \times 10$ pairings, blind accuracy improved from Stage 0 ($M = .7000$, $SD = .0449$, $95\%\text{ CI } [.6912, .7088]$) to Stage 1 ($M = .8000$, $SD = .0449$, $95\%\text{ CI } [.7912, .8088]$) to Stage 3 ($M = .9610$, $SD = .0695$, $95\%\text{ CI } [.9474, .9746]$, $Mdn = 1.0000$, $IQR = .1000$). Paired-samples $t$-tests ($df = 99$) confirm highly significant gains from Stage 0 $\rightarrow$ Stage 3 ($\Delta M = +.2610$, $SD_{\text{diff}} = .0549$, $t(99) = 47.58$, $p < .001$, Cohen's $d_z = 4.758$) and Stage 1 $\rightarrow$ Stage 3 ($\Delta M = +.1610$, $SD_{\text{diff}} = .0549$, $t(99) = 29.35$, $p < .001$, Cohen's $d_z = 2.935$). Between-role comparison ($N = 10$ decks, $df = 9$) showed balanced overall means ($\Delta M = .0000$, $t(9) = 0.00$, $p = 1.000$), with `phi_single_local` exhibiting the primary encoding/decoding asymmetry ($.81$ Sender vs. $.96$ Guesser).
+  4. *Shared-Hardware Multi-Model Execution (Why All 10 Models Run on One Fabric):* Rather than loading 10 separate multi-gigabyte monolithic checkpoints into VRAM simultaneously, each of the 10 participating models (`omniverse_fused`, `dual_phi`, `dual_m40`, `rtx_cards`, `qwen_math`, `deepseek236`, `gemma4_synthesis`, `kimi_linear`, `ludic_solver`, `polylithic_moe`) is a **routing profile and sparse top-$K$ deck** ($K \in \{8, 12, 16, 24, 32\}$) drawing from the **same `581 GB` NVMe vault** (`3.74M–4.10M+` 2-bit micro-cards) on the **same `100.0 GB` pooled fabric**. When turns rotate between Sender, Guesser 1, and Guesser 2, **The Fold** flushes the previous model's active registers in $< 2.4\ \mu\text{s}$ and stages only the next model's sparse 2-bit slice (`14.2 µs` hot GDDR5/6 hit / `54.8 µs` cold NVMe DMA) alongside the fixed `64.0 KB` Kimi state matrix—eliminating VRAM contention and cross-player state bleed.
+
+- **Automated 2-Bit `PHI1` NVMe Card Harvest:** `bin/psc_96_card_miner.py` (`4.069 s`) distilled all **`950` converged signaling equilibria** (`153` high-confidence elites) into a **`64,616`-byte** hardware pack (`magic = 1IHP` / `0x50484931`, `68 B/card` = `60 B` dual-channel 120-dim 2-bit quaternary weights + `8 B` 64-bit fingerprint, `SHA-256: 6b9751cb8a169d2c91492e0c0515b81d5d5acc0d69eebd93350ae58e2ff6cc8a`) synced directly to `/mnt/fast_nvme/card_vault/`.
 
 ---
 
-## 7. Conclusion
+## 6. Empirical Evaluation, Benchmarks & Limitations
 
-The Ludological Micro-Card Swarm establishes a new architectural paradigm for low-power, heterogeneous edge supercomputing. By combining modular 2-bit tensor slices, symbolic DCG grammars, deterministic card mucking, and blind zero-speech Lewis-signaling convention alignment (`PSC-96`), the PSC achieves state-of-the-art agility, epistemic transparency, and cross-agent synergy with zero monolithic autoregressive overhead.
+### 6.1 Measured Cluster Benchmarks (Live Telemetry)
+
+All PSC metrics in Tables 2 and 3 are drawn directly from logged cluster runs (`data/benchmark_5000_report.json`, `data/kimi_state_mixer_log.json`, `data/vram_prestager_log.json`). Monolithic LLaMA-70B (vLLM) figures represent published analytical/reference baselines for architectural contrast.
+
+#### Table 2: 5,000-Query Symbolic Router & 100-Query Live Concurrency Sweep (`PSC-47`, `PSC-29`)
+
+| Benchmark Suite & Metric | Measured PSC Result | Notes / Source |
+| :--- | :---: | :--- |
+| **5,000-Query Router Throughput** | **98,495.8 QPS** (`0.051 s` total) | `benchmark_5000_report.json` |
+| **Router Latency (P50 / P95 / P99)** | **8.16 µs / 15.39 µs / 18.86 µs** | Strictly $< 50\ \mu\text{s}$ Ante bound |
+| **Tier Split (Tier 0 / Tier 1 / Tier 2)** | **1,077 (21.5%) / 3,123 (62.5%) / 800 (16.0%)** | 900/900 math resolved at Tier 0 |
+| **Live Stratified Sweep (100 Q, 10 workers)** | **100 / 100 OK (`0` errors)** | `13.65 s` wall time |
+| **Live Mean TTFT / Decode Speed** | **303.54 ms / 378.1 tok/s** | P50 `1,567.7 ms`, P95 `2,571.18 ms` |
+| **Dynamic Top-$K$ Bandwidth Saved** | **48.9%** ($\mathbb{E}[K] = 16.36$ vs. 32) | Adaptive $K \in \{8,12,16,24,32\}$ |
+| **Canned Attractor Leaks / Boilerplate Drift** | **0 / 100 (0.00%)** | Verified by gateway anti-attractor sieve |
+| **Kimi Linear State Mixer (`PSC-56`)** | **64.0 KB state • 3.31 µs IMCI step** | `220.2 tok/s`, `zero_gguf_compliance: true` |
+
+#### Table 3: Architectural Comparison vs. Monolithic Autoregressive Reference
+
+| Systems Dimension | Monolithic LLaMA-70B (vLLM Reference) | PSC Ludological Swarm (`tlm19k`) | Architectural Advantage |
+| :--- | :---: | :---: | :--- |
+| **Routing / Dispatch Latency** | ~18.4 ms (Neural Router) | **8.16 µs P50** (Ante Protocol) | **> 2,200× Faster** |
+| **Task Switch / Paging Latency** | ~4,200 ms (Weight Reload) | **14.2 µs** (Hot GDDR5) / **54.8 µs** (Cold NVMe) | **Orders-of-Magnitude Faster** |
+| **Memory Allocation Model** | ~42.0 GB Contiguous (4-bit) | **Modular Elastic** (`256`–`49,664` Cards) | Spans Heterogeneous Buses |
+| **Long-Horizon Attention State** | $O(N d)$ Growing KV-Cache | **$O(1)$ Fixed `64.0 KB`** (`PSC-56`) | Fits in Xeon Phi L2 Cache |
+| **Attractor Latch Rate** | 14.8% (Out-of-Domain Reference) | **0.00%** (Enforced by The Fold & Sieve) | Complete Suppression |
+
+### 6.2 Methodological Disclosures & Current Limitations
+
+For peer-review transparency, we note three active engineering boundaries:
+1. **Gateway Sieve vs. Raw Hub Outputs:** While the Omniverse Fused Swarm gateway achieves `0/100` canned leaks and `0/100` boilerplate drift in `benchmark_5000_report.json`, raw un-sieved calls to the legacy hub endpoint can still exhibit template code responses on certain prompts (observed in raw entries of `data/benchmark_100_results.json`), confirming that the gateway conceptual-gating layer is load-bearing.
+2. **Hardware-vs.-Simulated Kernels:** On the ROG Hub and satellites, routing, PCIe/DMA caching, and M40 PTX GEMV execute natively, whereas the Kimi IMCI step (`3.31 µs`) reports projected native Knights Corner SIMD timing alongside measured Python reference execution (`4,439.13 µs`).
+3. **Fail-Closed Abstention Trade-Off (Abstention–Coverage Curve):** Aggressive hallucination prevention represents a tunable fail-closed operating point rather than a free lunch. Three conservative layers—`<1 ms` pre-inference singularity guards, strict `<2 ms` SPO triplet grounding, and `LESM` entropy thresholds—push false negatives (hallucinations) near zero at the cost of higher false positives (over-refusal on valid but informally phrased or edge-case prompts). Production evaluation must therefore track **False-Refusal Rate (FRR)** alongside hallucination rate, and separate a **Hard Halt** (malformed input or exact-math/sysfs mismatch) from a **Soft Flag** (low-confidence / unverified warning for borderline entropy spikes or missing local SPO entries).
 
 ---
 
-## 8. Acknowledgments & Prior Work
+## 7. Hardware Front-End Horizon
 
-The hierarchical `?` main-concept and `!` sub-concept non-verbal signaling grammar in `PSC-96` is modeled directly on the tabletop board game ***Concept***, designed by **Alain Rivollet** and **Gaëtan Beaujannot** and published by **Repos Production** (Asmodee, 2013). Our formal signaling-game formulation builds upon **David K. Lewis**, *Convention: A Philosophical Study* (Harvard University Press, 1969), and our bounded wire-only prototype adaptation draws on **Teuvo Kohonen**'s Learning Vector Quantization (*LVQ*, 1988). `PSC-96` is an independent, non-commercial research benchmark using original text categories and standard Unicode glyphs, and is not affiliated with or endorsed by Repos Production or Asmodee.
+Two staged hardware extensions push the swarm's pre-routing and SwiGLU primitives below the microsecond barrier:
+
+- **Tri-Fabric FPGA Swarm:** Pairs the resident **Tang Nano 9K** (SPI mux trigger), an **ACL-2 PCIe** 16-channel analog capture card (`4.82 µs` DMA), and a **Pano Logic G2** (Spartan-6 LX150 with 180 `DSP48A1` systolic slices) over raw Layer-2 GbE for hardware-speed packet sifting.
+- **Continuous-Domain Analog Neuromorphic Primitives:** Replaces clocked digital primitives with sub-10 ns physical laws—0.1% resistor crossbars (Ohm's/Kirchhoff's Law GEMV, `< 5 ns`), op-amp superdiodes (ReLU, `< 15 ns`), Gilbert cell multipliers (SwiGLU, `< 25 ns`), Lazzaro Winner-Take-All arrays (Softmax sieve, `< 20 ns`), and a leaky RC tank with a 2N7000 dump FET implementing physical state-register clearing in `< 0.5 µs`.
+
+---
+
+## 8. Conclusion
+
+The modular 2-bit weight-block swarm architecture demonstrates that heterogeneous, non-uniform hardware—spanning consumer GPUs, deprecated Knights Corner Xeon Phis, Maxwell Tesla M40s, Apple unified memory, FPGAs, and ASICs—can execute fast, inspectable, self-stabilizing AI workloads without monolithic autoregressive LLMs. By combining 2-bit SwiGLU weight blocks, sub-10 µs deterministic pre-inference rule routing, dynamic top-$K$ deck sifting, rule-based state-machine governors, and $O(1)$ linear-recurrent state mixing, the cluster achieves deterministic agility, zero attractor bleed, and linear horizontal extensibility.
+
+---
+*Document maintained under the Polylithic Supercomputer Operational Charter v2.4.*

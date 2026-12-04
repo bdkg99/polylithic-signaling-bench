@@ -3,6 +3,7 @@
 Reference benchmark and client-side simulator for **non-verbal Lewis signaling across disjoint concept ontologies** (`PSC-96`), accompanying [Polylithic Working Paper 01](docs/paper_01_ludological_micro_card_swarm.md).
 
 * **Live browser simulator:** https://polylithic.io/demos/psc_96_concept_frontic.html
+* **Concept relationship map & weight tuner:** https://polylithic.io/demos/psc_96_relationship_map.html
 * **Project notes:** https://polylithic.io/
 
 ---
@@ -82,7 +83,8 @@ Open [`web/psc_96_concept_frontic.html`](web/psc_96_concept_frontic.html) direct
 * `bin/psc_96_learner.py` — Wire-only margin perceptron / LVQ prototype updater and 10×10 round-robin tournament engine.
 * `data/psc_96_lexicon_990.json` — Disjoint sender clue graphs and receiver feature distributions across 990 concepts and 110 tabletop cards.
 * `data/psc_96_learned_deltas.json` — Bounded `[-1.20, +1.20]` wire-only LVQ delta overlay from 2,000 tournament rounds.
-* `web/psc_96_concept_frontic.html` — Self-contained browser simulator.
+* `web/psc_96_concept_frontic.html` — Self-contained AI Spectator Table & 3-mode signaling simulator with live paper-grounding guide.
+* `web/psc_96_relationship_map.html` — Interactive React Flow 60-concept / 150-edge relationship graph & weight tuner across 475 logged games.
 * `docs/paper_01_ludological_micro_card_swarm.md` — Accompanying working paper.
 
 ---
