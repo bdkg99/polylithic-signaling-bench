@@ -1,0 +1,149 @@
+{
+  "schema": "psc-101-sequence-tournament-v1",
+  "updated_at": 1796526671.318,
+  "elapsed_sec": 2.45,
+  "cards_count": 60,
+  "clauses_evaluated": 240,
+  "rounds_trained": 720,
+  "role_swaps_repaired": 20,
+  "modifier_swaps_repaired": 15,
+  "negation_errors_repaired": 7,
+  "epistemic_barrier": {
+    "clauses_audited": 240,
+    "shared_role_trees": 0,
+    "identical_bag_of_words_clauses": 180,
+    "bag_of_words_collision_pct": 75.0,
+    "theoretical_bow_accuracy_ceiling": 0.5,
+    "barrier_intact": true
+  },
+  "ablation": {
+    "stage0_bag_of_words_psc100_ceiling": {
+      "exact_state_acc": 0.4375,
+      "exact_grammar_rate": 0.0042,
+      "role_swap_rate": 0.3708,
+      "modifier_swap_rate": 0.1917,
+      "negation_error_rate": 0.0,
+      "total_points": 16,
+      "max_points": 480,
+      "variant_acc": {
+        "FWD_POS": 0.2167,
+        "REV_POS": 0.3,
+        "FWD_NEG": 1.0,
+        "MOD_SWAP": 0.2333
+      }
+    },
+    "stage1_untrained_scrambled_tiles": {
+      "exact_state_acc": 0.2083,
+      "exact_grammar_rate": 0.0042,
+      "role_swap_rate": 0.4458,
+      "modifier_swap_rate": 0.275,
+      "negation_error_rate": 0.2292,
+      "total_points": -89,
+      "max_points": 480,
+      "variant_acc": {
+        "FWD_POS": 0.2333,
+        "REV_POS": 0.2333,
+        "FWD_NEG": 0.0167,
+        "MOD_SWAP": 0.35
+      }
+    },
+    "stage2_trained_encoder_with_bow_decoder": {
+      "exact_state_acc": 0.4375,
+      "exact_grammar_rate": 1.0,
+      "role_swap_rate": 0.3708,
+      "modifier_swap_rate": 0.1917,
+      "negation_error_rate": 0.0,
+      "total_points": 121,
+      "max_points": 480,
+      "variant_acc": {
+        "FWD_POS": 0.2167,
+        "REV_POS": 0.3,
+        "FWD_NEG": 1.0,
+        "MOD_SWAP": 0.2333
+      }
+    },
+    "stage3_full_positional_and_bigram_weights": {
+      "exact_state_acc": 1.0,
+      "exact_grammar_rate": 1.0,
+      "role_swap_rate": 0.0,
+      "modifier_swap_rate": 0.0,
+      "negation_error_rate": 0.0,
+      "total_points": 480,
+      "max_points": 480,
+      "variant_acc": {
+        "FWD_POS": 1.0,
+        "REV_POS": 1.0,
+        "FWD_NEG": 1.0,
+        "MOD_SWAP": 1.0
+      }
+    }
+  },
+  "learned_bigram_top": [
+    [
+      "MOD->NOUN",
+      3.0
+    ],
+    [
+      "NOUN->NEG",
+      3.0
+    ],
+    [
+      "NOUN->VERB",
+      3.0
+    ],
+    [
+      "NEG->VERB",
+      3.0
+    ],
+    [
+      "VERB->MOD",
+      3.0
+    ],
+    [
+      "NEG->NEG",
+      0.0
+    ],
+    [
+      "VERB->VERB",
+      0.0
+    ],
+    [
+      "NEG->NOUN",
+      -0.1408
+    ]
+  ],
+  "training_trajectory": [
+    {
+      "round": 1,
+      "clause_id": "C01_2",
+      "wire_played": "SILICON HEATSINK COPPER HOT COOLS",
+      "gold_text": "HOT SILICON COOLS COPPER HEATSINK",
+      "exact_state": false,
+      "outcome": "scrambled_fizzle"
+    },
+    {
+      "round": 61,
+      "clause_id": "C46_2",
+      "wire_played": "TALL PLUME ERUPTS BOILING GEYSER",
+      "gold_text": "TALL PLUME ERUPTS BOILING GEYSER",
+      "exact_state": true,
+      "outcome": "exact_execute"
+    },
+    {
+      "round": 181,
+      "clause_id": "C16_2",
+      "wire_played": "FRESH SIGNATURE CHECKS PUBLIC VERIFIER",
+      "gold_text": "FRESH SIGNATURE CHECKS PUBLIC VERIFIER",
+      "exact_state": true,
+      "outcome": "exact_execute"
+    },
+    {
+      "round": 720,
+      "clause_id": "C59_2",
+      "wire_played": "BLACK ROOK SACRIFICES DARING GRANDMASTER",
+      "gold_text": "BLACK ROOK SACRIFICES DARING GRANDMASTER",
+      "exact_state": true,
+      "outcome": "exact_execute"
+    }
+  ]
+}

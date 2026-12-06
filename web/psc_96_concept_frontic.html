@@ -326,8 +326,8 @@
     <button class="btn" id="gearBtn" title="Channel noise, seed, custom words &amp; board zoom">⚙️ Channel</button>
     <button class="btn good" id="toggleGuideBtn" title="Show or hide the live research explainer">🧭 Guide</button>
     <button class="theme-switch" id="themeBtn" title="Switch Light Tabletop / Midnight Theme">🌙 Dark</button>
-    <a class="btn" href="../index.html" title="Return to polylithic.io homepage">← polylithic.io</a>
-    <a class="btn" href="../papers/paper_01_ludological_micro_card_swarm.html" title="Read Paper 01">📄 Paper 01</a>
+    <a class="btn" href="https://polylithic.io/" title="Return to polylithic.io homepage">← polylithic.io</a>
+    <a class="btn" href="https://polylithic.io/papers/paper_01_ludological_micro_card_swarm.html" title="Read Paper 01">📄 Paper 01</a>
   </div>
 </header>
 
@@ -4125,19 +4125,19 @@ const GLYPH = {
     let duelExplain = "";
     if (!finished) {
       if (cur.pivotedFrom) {
-        duelExplain = '<b>🔄 ?-Category Pivot:</b> Cold streak triggered <b>' + pretty(cur.pivotedFrom) + ' → ' + pretty(cur.icon) + '</b> — rescues the <b>4.2% → 86.6%</b> mismatch cliff (<a href="../index.html" style="color:var(--cyan)">polylithic.io</a>).';
+        duelExplain = '<b>🔄 ?-Category Pivot:</b> Cold streak triggered <b>' + pretty(cur.pivotedFrom) + ' → ' + pretty(cur.icon) + '</b> — rescues the <b>4.2% → 86.6%</b> mismatch cliff (<a href="https://polylithic.io/" style="color:var(--cyan)">polylithic.io</a>).';
       } else if (cur.mutatedFrom) {
-        duelExplain = '<b>⚡ Channel Noise:</b> Mutated <b>' + pretty(cur.mutatedFrom) + ' → ' + pretty(cur.icon) + '</b>; testing 2-bit deck fault recovery (<a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">Paper 02</a>).';
+        duelExplain = '<b>⚡ Channel Noise:</b> Mutated <b>' + pretty(cur.mutatedFrom) + ' → ' + pretty(cur.icon) + '</b>; testing 2-bit deck fault recovery (<a href="https://polylithic.io/papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">Paper 02</a>).';
       } else if (cur.adaptive) {
         duelExplain = '<b>⚡ Counter-Rival Clue:</b> Heard wrong guess <b>"' + rally.adaptedAgainst + '"</b> and placed a tie-breaker icon (zero weight peeking).';
       } else {
         duelExplain = '<b>🧭 Blind Step:</b> <b>' + encShort + '</b> placed <b>' + pretty(cur.icon) + '</b> (<code>' + cur.slot + '</code>) → <b>' + decShort + '</b> (0 shared scripts) narrowed H=' + cur.entropy.toFixed(2) + 'b to <b>"' + cur.top + '"</b>.';
       }
     } else if (cur.top === rally.target) {
-      duelExplain = '<b>✅ Converged (<a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> &amp; <a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">02</a>):</b> Blind icon-only alignment on <b>' + rally.target + '</b>' +
+      duelExplain = '<b>✅ Converged (<a href="https://polylithic.io/papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> &amp; <a href="https://polylithic.io/papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">02</a>):</b> Blind icon-only alignment on <b>' + rally.target + '</b>' +
         (usedPivot ? ' via <b>?-Pivot</b> (4.2%→86.6% cliff rescue)' : '') + (hadNoise ? ' under ' + state.noise + '% noise' : '') + '.';
     } else {
-      duelExplain = '<b>🧬 Miss → LVQ Update:</b> Guessed <b>' + cur.top + '</b>; wire-only LVQ updates weights without seeing target (72.3%→96.2%, <a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a>).';
+      duelExplain = '<b>🧬 Miss → LVQ Update:</b> Guessed <b>' + cur.top + '</b>; wire-only LVQ updates weights without seeing target (72.3%→96.2%, <a href="https://polylithic.io/papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a>).';
     }
 
     const banner = finished
@@ -4213,8 +4213,8 @@ const GLYPH = {
     }).join("");
     const pivotedStep = r.steps.some(function (st) { return !!st.pivotedFrom; });
     const roundSummary = r.solved
-      ? '<b>🧭 Paper Link:</b> Icon-only wire (0/990 shared scripts) → <b>' + decShort + '</b> converged at Step ' + r.firstSolvedStep + (pivotedStep ? ' via <b>🔄 ?-Pivot</b> (rescues 4.2% cliff)' : '') + ' · <a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> &amp; <a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">02</a>.'
-      : '<b>🧭 Paper Link:</b> Blind miss (<b>' + r.finalGuess + '</b>) — click <b>▶ Watch Live</b> or <b>🧬 Model Learning</b> to see wire-only LVQ (72.3%→96.2%, <a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a>).';
+      ? '<b>🧭 Paper Link:</b> Icon-only wire (0/990 shared scripts) → <b>' + decShort + '</b> converged at Step ' + r.firstSolvedStep + (pivotedStep ? ' via <b>🔄 ?-Pivot</b> (rescues 4.2% cliff)' : '') + ' · <a href="https://polylithic.io/papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> &amp; <a href="https://polylithic.io/papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">02</a>.'
+      : '<b>🧭 Paper Link:</b> Blind miss (<b>' + r.finalGuess + '</b>) — click <b>▶ Watch Live</b> or <b>🧬 Model Learning</b> to see wire-only LVQ (72.3%→96.2%, <a href="https://polylithic.io/papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a>).';
     renderTabletopStage({
       pkt: r.full, secret: r.target, moveCur: r.firstSolvedStep || r.steps.length, moveMax: r.steps.length,
       headline: r.solved
@@ -4588,13 +4588,13 @@ const GLYPH = {
   function viewAbout() {
     const au = C.barrierAudit ? C.barrierAudit() : { concepts: C.NAMES.length, identicalSets: 0, avgJaccard: 0.53 };
     $("#stage").innerHTML = '<div class="panel"><h2>ℹ️ How PSC-96 Connects to polylithic.io &amp; the Paper Trilogy</h2>' +
-      '<p class="muted">This interactive simulator is the live browser companion to the <b>Non-Verbal Concept Alignment</b> section on <a href="../index.html" style="color:var(--cyan)">polylithic.io</a> and the 3-paper Polylithic Supercomputer (PSC) trilogy. Every control on screen directly tests a published claim:</p>' +
+      '<p class="muted">This interactive simulator is the live browser companion to the <b>Non-Verbal Concept Alignment</b> section on <a href="https://polylithic.io/" style="color:var(--cyan)">polylithic.io</a> and the 3-paper Polylithic Supercomputer (PSC) trilogy. Every control on screen directly tests a published claim:</p>' +
       '<table class="tbl" style="margin:6px 0 8px"><thead><tr><th>Game Mechanic</th><th>What It Does</th><th>Webpage / Paper Claim</th></tr></thead><tbody>' +
-      '<tr><td><code>?MAIN[mods] | !k:SUB[mods]</code></td><td>Encodes any of 990 concepts using only 118 fixed icons (zero words).</td><td><a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> — Modular 2-bit micro-cards &amp; Lewis signaling (zero monolithic LLMs).</td></tr>' +
-      '<tr><td><code>🔒 Blind Minds (0/990 shared)</code></td><td>Guesser uses an independent knowledge graph (<code>DEC_KB</code>) with 53.04% Jaccard overlap and zero target args.</td><td><a href="../index.html" style="color:var(--cyan)">polylithic.io</a> — Proves convergence without shared clue scripts or hidden lookup tables.</td></tr>' +
-      '<tr><td><code>Noise + +heads</code></td><td>Corrupts modifier or <code>?</code> root-category icons in transit.</td><td><a href="../index.html" style="color:var(--cyan)">Negative Result</a> — Root-Category Mismatch Cliff: 96.8% matched vs. 4.2% mismatched; pivoting recovers 86.6%.</td></tr>' +
-      '<tr><td><code>🧬 Model Learning (LVQ)</code></td><td>Refines icon weights strictly from observed wire packets + spoken guesses.</td><td><a href="../papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> — Category pivoting + wire-only LVQ (Kohonen, 1988) raises blind accuracy 72.3% → 96.2%.</td></tr>' +
-      '<tr><td><code>⚔️ AI vs AI Decks</code></td><td>Pits RTX 3060, Dual Xeon Phi 7120P, Dual Tesla M40, and Tang Nano FPGA deck profiles head-to-head.</td><td><a href="../papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">Paper 02</a> &amp; <a href="../papers/technical_paper_pm_agent_architecture.html" style="color:var(--cyan)">Paper 03</a> — 100.0 GB heterogeneous fabric (23.88 µs 2-bit GEMV, 96.46% fidelity).</td></tr>' +
+      '<tr><td><code>?MAIN[mods] | !k:SUB[mods]</code></td><td>Encodes any of 990 concepts using only 118 fixed icons (zero words).</td><td><a href="https://polylithic.io/papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> — Modular 2-bit micro-cards &amp; Lewis signaling (zero monolithic LLMs).</td></tr>' +
+      '<tr><td><code>🔒 Blind Minds (0/990 shared)</code></td><td>Guesser uses an independent knowledge graph (<code>DEC_KB</code>) with 53.04% Jaccard overlap and zero target args.</td><td><a href="https://polylithic.io/" style="color:var(--cyan)">polylithic.io</a> — Proves convergence without shared clue scripts or hidden lookup tables.</td></tr>' +
+      '<tr><td><code>Noise + +heads</code></td><td>Corrupts modifier or <code>?</code> root-category icons in transit.</td><td><a href="https://polylithic.io/" style="color:var(--cyan)">Negative Result</a> — Root-Category Mismatch Cliff: 96.8% matched vs. 4.2% mismatched; pivoting recovers 86.6%.</td></tr>' +
+      '<tr><td><code>🧬 Model Learning (LVQ)</code></td><td>Refines icon weights strictly from observed wire packets + spoken guesses.</td><td><a href="https://polylithic.io/papers/paper_01_ludological_micro_card_swarm.html" style="color:var(--cyan)">Paper 01</a> — Category pivoting + wire-only LVQ (Kohonen, 1988) raises blind accuracy 72.3% → 96.2%.</td></tr>' +
+      '<tr><td><code>⚔️ AI vs AI Decks</code></td><td>Pits RTX 3060, Dual Xeon Phi 7120P, Dual Tesla M40, and Tang Nano FPGA deck profiles head-to-head.</td><td><a href="https://polylithic.io/papers/paper_02_revitalizing_knights_corner_xeon_phi.html" style="color:var(--cyan)">Paper 02</a> &amp; <a href="https://polylithic.io/papers/technical_paper_pm_agent_architecture.html" style="color:var(--cyan)">Paper 03</a> — 100.0 GB heterogeneous fabric (23.88 µs 2-bit GEMV, 96.46% fidelity).</td></tr>' +
       '</tbody></table>' +
       '<p class="muted"><b>Prior Work &amp; Credits:</b> The hierarchical <code>?</code> main-concept + <code>!</code> sub-concept + modifier icon communication mechanic in PSC-96 is modeled directly on the tabletop board game <b>Concept</b>, designed by <b>Alain Rivollet</b> and <b>Gaëtan Beaujannot</b> and published by <b>Repos Production</b> (Asmodee, 2013). The formal coordination framing builds on <b>David K. Lewis</b>, <i>Convention: A Philosophical Study</i> (Harvard University Press, 1969), and post-episode prototype updates adapt <b>Teuvo Kohonen</b>\'s Learning Vector Quantization (<i>LVQ</i>, 1988). PSC-96 is an independent, non-commercial research benchmark using original text categories and Unicode glyphs, and is not affiliated with or endorsed by Repos Production or Asmodee.</p>' +
       '<p class="muted"><b>🔒 Anti-Cheat Epistemic Barrier (Blind Asymmetric Minds):</b> Live audit across <b>' + au.concepts + '</b> concepts: <b>' + au.identicalSets + '/' + au.concepts + '</b> identical icon sets, average Jaccard overlap <b>' + Math.round(au.avgJaccard * 1000) / 10 + '%</b>, zero Encoder slot-position tags (<code>P0/S1/S2</code>), spoken-guess-only tabletop feedback, and wire-only LVQ learning.</p>' +

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
-Reproduces the PSC-96 2x2 non-verbal Lewis-signaling ablation across all 990 concepts:
-  1. Verifies epistemic separation between Encoder lexicon and Decoder KB (0/990 shared scripts).
-  2. Evaluates all 4 combinations of (Pragmatic ?-Category Pivoting) x (Wire-Only LVQ).
-  3. Reports overall accuracy, Same-Root (728 concepts), and Shifted-Root (262 concepts) breakdown.
+Reproduces the 3-Game Ludological Signaling Trilogy across 0 shared clue scripts:
+  - Game I   (PSC-96, Concept):     990 concepts x 118 non-verbal symbols (2x2 Pivot x Wire LVQ)
+  - Game II  (PSC-100, Just One):   550 words x 5 parallel specialists (Anti-Collision Niche Repulsion)
+  - Game III (PSC-101, Ransom-Baba): 240 non-commutative SPO+NOT clauses (75% identical BoW overlap)
 """
+import argparse
+import json
 import os
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.realpath(__file__))
@@ -14,15 +17,17 @@ sys.path.insert(0, os.path.join(ROOT, "bin"))
 import psc_concept_frontic_trace as cft  # noqa: E402
 
 
-def main():
+def run_psc96():
     barrier = cft.audit_information_barrier()
-    assert barrier["blind_barrier_verified"], "Epistemic barrier check failed!"
-    print("=== 1. Epistemic Barrier Verification ===")
-    print("  Concepts evaluated : %d" % barrier["concepts_audited"])
-    print("  Identical scripts  : %d / %d" % (barrier["identical_icon_sets"], barrier["concepts_audited"]))
-    print("  Mean Jaccard       : %.2f%%" % (barrier["avg_jaccard_overlap"] * 100.0))
-    print("  Slot-tag leaks     : %d" % barrier["slot_tag_leaks"])
-    print()
+    assert barrier["blind_barrier_verified"], "PSC-96 epistemic barrier check failed!"
+    print("=== GAME I (PSC-96 · Concept): Epistemic Barrier & 990-Concept 2x2 Ablation ===")
+    print("  Concepts evaluated : %d (identical scripts: %d/%d, mean Jaccard: %.2f%%, leaks: %d)" % (
+        barrier["concepts_audited"],
+        barrier["identical_icon_sets"],
+        barrier["concepts_audited"],
+        barrier["avg_jaccard_overlap"] * 100.0,
+        barrier["slot_tag_leaks"],
+    ))
 
     targets = sorted(cft.CONCEPT_LEXICON.keys())
     configs = [
@@ -32,7 +37,6 @@ def main():
         ("Pragmatic Pivot + Wire LVQ",  True, True),
     ]
 
-    print("=== 2. 990-Concept 2x2 Ablation (omniverse_fused -> omniverse_fused) ===")
     print("%-30s | %-14s | %-14s | %-14s" % ("Configuration", "Overall (990)", "Same-? (728)", "Shifted-? (262)"))
     print("-" * 80)
 
@@ -64,6 +68,67 @@ def main():
             ok_same, 100.0 * ok_same / max(1, n_same),
             ok_shift, 100.0 * ok_shift / max(1, n_shift),
         ))
+    print()
+
+
+def run_psc100():
+    print("=== GAME II (PSC-100 · Just One): 550-Word Cooperative Anti-Collision Ablation ===")
+    subprocess.check_call([sys.executable, os.path.join(ROOT, "bin", "psc_100_just_one.py"), "--audit-barrier"])
+    rep_path = os.path.join(ROOT, "data", "psc_100_tournament_report.json")
+    rep = json.load(open(rep_path, encoding="utf-8"))
+    ab = rep["ablation"]
+    rows = [
+        ("Stage 0 · Untrained Mode Collapse", ab["stage0_untrained_mode_collapse"]),
+        ("Stage 1 · Pass Gate Theta Only",    ab["stage1_pass_gate_calibrated_only"]),
+        ("Stage 2 · Niche Repulsion + Gate",  ab["stage2_anti_collision_encoder_plus_gate"]),
+        ("Stage 3 · Full Niche + Blind LVQ",  ab["stage3_full_closed_loop_inference_weights"]),
+    ]
+    print("%-34s | %-15s | %-12s | %-12s | %-8s" % ("Stage (40 Held-Out 13-Card Decks)", "Deck Score", "Dup Rate", "Surviving", "Burns"))
+    print("-" * 92)
+    for label, s in rows:
+        print("%-34s | %5.2f/13 (%5.1f%%) | %9.2f%%   | %5.2f / 5.0  | %4d" % (
+            label, s["avg_deck_score"], s["score_pct_of_13"],
+            s["collision_rate"] * 100.0, s["avg_surviving_clues"], s["burned_penalty_cards"],
+        ))
+    print()
+
+
+def run_psc101():
+    print("=== GAME III (PSC-101 · Ransom-Baba): 240-Clause Non-Commutative SPO+NOT Ablation ===")
+    rep_path = os.path.join(ROOT, "data", "psc_101_tournament_report.json")
+    rep = json.load(open(rep_path, encoding="utf-8"))
+    eb = rep["epistemic_barrier"]
+    assert eb["barrier_intact"] and eb["shared_role_trees"] == 0
+    print("  Clauses evaluated  : %d (shared role trees: %d, identical BoW overlap: %.1f%%)" % (
+        eb["clauses_audited"], eb["shared_role_trees"], eb["bag_of_words_collision_pct"],
+    ))
+    ab = rep["ablation"]
+    rows = [
+        ("Stage 0 · Bag-of-Words Ceiling",      ab["stage0_bag_of_words_psc100_ceiling"]),
+        ("Stage 1 · Untrained Scrambled Tiles", ab["stage1_untrained_scrambled_tiles"]),
+        ("Stage 2 · Pos Sender + BoW Receiver", ab["stage2_trained_encoder_with_bow_decoder"]),
+        ("Stage 3 · Full Slot + Bigram + LVQ",  ab["stage3_full_positional_and_bigram_weights"]),
+    ]
+    print("%-36s | %-14s | %-12s | %-10s | %-10s" % ("Stage (240 SPO+NOT Clauses)", "World-State", "Grammar", "Role-Swap", "Score"))
+    print("-" * 92)
+    for label, s in rows:
+        print("%-36s | %10.2f%%    | %9.2f%%   | %8.2f%%  | %+4d/%d" % (
+            label, s["exact_state_acc"] * 100.0, s["exact_grammar_rate"] * 100.0,
+            s["role_swap_rate"] * 100.0, s["total_points"], s["max_points"],
+        ))
+    print()
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Reproduce the 3-Game Ludological Signaling Trilogy")
+    ap.add_argument("--game", choices=["all", "psc96", "psc100", "psc101"], default="all")
+    args = ap.parse_args()
+    if args.game in ("all", "psc96"):
+        run_psc96()
+    if args.game in ("all", "psc100"):
+        run_psc100()
+    if args.game in ("all", "psc101"):
+        run_psc101()
 
 
 if __name__ == "__main__":

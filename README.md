@@ -1,91 +1,72 @@
 # polylithic-signaling-bench
 
-Reference benchmark and client-side simulator for **non-verbal Lewis signaling across disjoint concept ontologies** (`PSC-96`), accompanying [Polylithic Working Paper 01](docs/paper_01_ludological_micro_card_swarm.md).
+Reference benchmark suite, 2-bit micro-card miners, and self-contained browser simulators for the **3-Game Ludological Signaling Trilogy** (`PSC-96`, `PSC-100`, and `PSC-101`), accompanying [Polylithic Working Paper 01 (v2.2)](docs/paper_01_ludological_micro_card_swarm.md).
 
-* **Live browser simulator:** https://polylithic.io/demos/psc_96_concept_frontic.html
-* **Concept relationship map & weight tuner:** https://polylithic.io/demos/psc_96_relationship_map.html
-* **Project notes:** https://polylithic.io/
+* **Trilogy Act I (`PSC-96` · *Concept* Non-Verbal Alignment):** https://polylithic.io/demos/psc_96_concept_frontic
+* **Trilogy Act II (`PSC-100` · *Just One* Anti-Collision Swarm):** https://polylithic.io/demos/psc_100_just_one
+* **Trilogy Act III (`PSC-101` · *Ransom-Baba* Word-Tile Sequencer):** https://polylithic.io/demos/psc_101_word_sequencer
+* **475-Game Concept Relationship Graph Inspector:** https://polylithic.io/demos/psc_96_relationship_map
+* **Project Lab & Working Papers:** https://polylithic.io/
 
 ---
 
 ## Prior Work & Attribution
 
-This benchmark builds directly upon foundational work in tabletop game design, philosophy of language, and prototype learning:
+This three-stage benchmark builds upon foundational work in tabletop and puzzle game design, philosophy of language, and prototype learning:
 
-* **Tabletop Icon Grammar:** Modeled on the board game ***Concept***, designed by **Alain Rivollet** and **Gaëtan Beaujannot** and published by **Repos Production** (Asmodee, 2013), which introduced non-verbal communication via a hierarchical `?` main-concept marker, `!` sub-concept markers, and modifier icons. *(`polylithic-signaling-bench` is an independent, non-commercial research benchmark using original text categories and Unicode glyphs, unaffiliated with Repos Production or Asmodee.)*
-* **Signaling Games:** Formal coordination framing follows **David K. Lewis**, *Convention: A Philosophical Study* (Harvard University Press, 1969).
-* **Prototype Adaptation:** Wire-only post-episode boundary updates adapt **Teuvo Kohonen**'s Learning Vector Quantization (*LVQ*, 1988).
-
-**Specific contributions of this repository:** (1) Constructing a 990-concept disjoint-ontology benchmark (`0 / 990` shared scripts, `53.04%` mean Jaccard overlap) with an automated anti-cheat barrier audit; (2) characterizing the `3.82%` shifted-root failure cliff when agents disagree on top-level ontological types; and (3) combining intra-episode pragmatic `?`-category pivoting with wire-only LVQ across quantized hardware profiles (`72.32% → 96.16%`).
+* **Act I — Non-Verbal Icon Grammar (`PSC-96`):** Modeled on ***Concept*** by **Alain Rivollet** & **Gaëtan Beaujannot** (*Repos Production / Asmodee*, 2013), which introduced hierarchical `?` main-concept and `!` sub-concept markers.
+* **Act II — Cooperative Duplicate Cancellation (`PSC-100`):** Modeled on ***Just One*** by **Ludovic Roudy** & **Bruno Sautter** (*Repos Production / Asmodee*, 2018; *Spiel des Jahres* 2019), where identical clues independently written by teammates annihilate before reaching the blind guesser.
+* **Act III — Constrained Word-Tile Sequencing & Executable Rules (`PSC-101`):** Hybridizes word-magnet sentence construction (*Ransom Notes* / *Man Bites Dog*) with **Arvi Teikari** (*Hempuli*)'s ***Baba Is You*** (2019) executable `SPO+NOT` world-state semantics.
+* **Theoretical Foundations:** Formal signaling coordination follows **David K. Lewis**, *Convention* (1969); wire-only boundary updates adapt **Teuvo Kohonen**'s *LVQ2.1* (1988); calibrated pass-gate abstention (`θ`) builds on **Elijah Godsil**'s *Maslow* provenance gate (2026). *(`polylithic-signaling-bench` is an independent, non-commercial research benchmark unaffiliated with commercial game publishers.)*
 
 ---
 
-## Problem Statement
+## Why Three Games? (The Representational Progression)
 
-When two modular AI agents maintain separate internal concept representations (`0 / 990` shared clue tables, `53.04%` mean feature Jaccard overlap), can they reliably identify **990 open-domain concepts** (science, computing, history, everyday objects, and idioms) over a restricted channel of **118 fixed non-verbal board-game symbols** with zero natural language?
+Each game isolates a structural failure mode of modular multi-agent AI under strict epistemic separation (`0` shared clue tables or parse trees across all `1,780` total items):
 
-Empirically, naive strict-hierarchy decoding exhibits a sharp failure cliff whenever the sender and receiver categorize a concept under different top-level ontological roots (`262 / 990` concepts, e.g., *Bloom Filter* typed as `?CODE` by the sender vs. `?MATH` by the receiver): accuracy drops from **96.98%** on shared roots to **3.82%** on shifted roots.
-
-Combining **pragmatic root-category pivoting** with **wire-only Learning Vector Quantization (LVQ)**—updating receiver prototypes strictly from observed symbol packets without inspecting sender tables—recovers shifted-root accuracy to **86.26%** and lifts overall 990-concept accuracy from **72.32% to 96.16%**.
+| Trilogy Act | Game Mechanic & Scale | Failure Mode Isolated | Baseline → Coupled Learning | 2-Bit `PHI1` Pack |
+| :--- | :--- | :--- | :---: | :---: |
+| **I · `PSC-96`** (*Concept*) | `990` concepts · `118` symbols (`0/990` shared scripts) | **Shifted Ontological Root Cliff** (`3.82%` when `?` heads differ) | **`72.32% → 96.16%`** (`3.82% → 86.26%` shifted) | `950` cards (`64.6 KB`) |
+| **II · `PSC-100`** (*Just One*) | `550` words · `5` parallel specialists (`0/550` shared scripts) | **Homogeneous Mode Collapse** (`72.37%` duplicate clue annihilation) | **`3.63 → 13.00 / 13`** (`72.4% → 0.0%` det. / `9.6%` noisy dupes) | `550` cards (`35.2 KB`) |
+| **III · `PSC-101`** (*Ransom-Baba*) | `240` `SPO+NOT` clauses · `60` frames (`75.0%` identical BoW) | **Permutation-Invariant BoW Ceiling** (`43.75%` cap on role swaps) | **`43.75% BoW / 20.83% raw → 100.0%`** (`240 / 240`) | `240` cards (`15.4 KB`) |
 
 ---
 
 ## Quick Start (Zero External Dependencies)
 
-Requires only **Python 3.7+** (standard library only; no `pip` packages or API keys).
+Requires only **Python 3.7+** (standard library only; zero `pip` packages or API keys).
 
-### 1. Reproduce the 990-Concept 2×2 Ablation (~10 seconds)
+### 1. Verify Epistemic Barriers & Print All Three Ablation Tables (~10s)
 
 ```bash
 python3 reproduce_ablation.py
 ```
 
-Expected output:
-
-| Configuration | Overall (`990`) | Same-Root (`728`) | Shifted-Root (`262`) |
-| :--- | :---: | :---: | :---: |
-| Strict Root + Unlearned | `716 / 990` (`72.32%`) | `706 / 728` (`96.98%`) | `10 / 262` (`3.82%`) |
-| Strict Root + Wire LVQ | `819 / 990` (`82.73%`) | `726 / 728` (`99.73%`) | `93 / 262` (`35.50%`) |
-| Pragmatic Pivot + Unlearned | `894 / 990` (`90.30%`) | `707 / 728` (`97.12%`) | `187 / 262` (`71.37%`) |
-| **Pragmatic Pivot + Wire LVQ** | **`952 / 990` (`96.16%`)** | **`726 / 728` (`99.73%`)** | **`226 / 262` (`86.26%`)** |
-
-### 2. Audit the Epistemic Barrier
-
-Verifies that the sender lexicon and receiver knowledge base share zero identical scripts, pass zero target strings across the channel, and use independent weighting:
+### 2. Re-Run Full Closed-Loop Training & CLI Traces from Scratch
 
 ```bash
+# Act I (PSC-96): Shannon entropy trace & 2-bit GPU vs. 512-bit Xeon Phi duel
 python3 bin/psc_concept_frontic_trace.py --audit-barrier
-```
-
-### 3. Trace Individual Concepts & Multi-Profile Duels
-
-```bash
-# Step-by-step Shannon entropy trace for a single concept
 python3 bin/psc_concept_frontic_trace.py --trace "Bloom Filter"
 
-# Head-to-head duel between 2-bit GPU profile and 512-bit vector profile
-python3 bin/psc_concept_frontic_trace.py --duel m40_ptx_2bit phi_dsvr_ring --use-learned
+# Act II (PSC-100): 5-agent Just One symmetry-breaking tournament & word trace
+python3 bin/psc_100_just_one.py --audit-barrier
+python3 bin/psc_100_just_one.py --demo-word "Resonance"
+python3 bin/psc_100_just_one.py --tournament --train-decks 480 --eval-decks 40
 
-# 10x10 hardware-profile round-robin tournament
-python3 bin/psc_concept_frontic_trace.py --tournament 500
+# Act III (PSC-101): 240-clause non-commutative Ransom-Baba tournament & frame trace
+python3 bin/psc_101_word_sequencer.py --demo-card 1
+python3 bin/psc_101_word_sequencer.py --tournament --train-rounds 720
 ```
 
-### 4. Interactive Browser Simulator
+### 3. Interactive Self-Contained Browser Simulators
 
-Open [`web/psc_96_concept_frontic.html`](web/psc_96_concept_frontic.html) directly in any browser (or visit https://polylithic.io/demos/psc_96_concept_frontic.html) to play Human → AI, AI → Human, or inspect live AI-vs-AI symbol packets.
-
----
-
-## Repository Layout
-
-* `reproduce_ablation.py` — Standalone reproduction script for the 4-way 990-concept ablation table.
-* `bin/psc_concept_frontic_trace.py` — 118-icon protocol parser, epistemic barrier audit, pragmatic decoder, and CLI harness.
-* `bin/psc_96_learner.py` — Wire-only margin perceptron / LVQ prototype updater and 10×10 round-robin tournament engine.
-* `data/psc_96_lexicon_990.json` — Disjoint sender clue graphs and receiver feature distributions across 990 concepts and 110 tabletop cards.
-* `data/psc_96_learned_deltas.json` — Bounded `[-1.20, +1.20]` wire-only LVQ delta overlay from 2,000 tournament rounds.
-* `web/psc_96_concept_frontic.html` — Self-contained AI Spectator Table & 3-mode signaling simulator with live paper-grounding guide.
-* `web/psc_96_relationship_map.html` — Interactive React Flow 60-concept / 150-edge relationship graph & weight tuner across 475 logged games.
-* `docs/paper_01_ludological_micro_card_swarm.md` — Accompanying working paper.
+Open any file in `web/` directly in a browser (zero server required):
+* [`web/psc_96_concept_frontic.html`](web/psc_96_concept_frontic.html) — *Concept* AI Spectator Table & 3-mode non-verbal signaling arena
+* [`web/psc_100_just_one.html`](web/psc_100_just_one.html) — *Just One* 5-specialist anti-collision arena (`A/B Duel`, `Live Learn`, & human play)
+* [`web/psc_101_word_sequencer.html`](web/psc_101_word_sequencer.html) — *Ransom-Baba* word-magnet sequencer (`BoW vs. Sequencer` live contrast)
+* [`web/psc_96_relationship_map.html`](web/psc_96_relationship_map.html) — 60-concept / 150-edge interactive LVQ relationship graph
 
 ---
 

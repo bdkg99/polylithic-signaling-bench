@@ -1,0 +1,233 @@
+{
+  "schema": "psc-100-just-one-tournament-v1",
+  "updated_at": 1796528526.222,
+  "elapsed_sec": 2.958,
+  "lexicon_words": 550,
+  "lexicon_cards": 110,
+  "squad_size": 6,
+  "clue_givers_per_round": 5,
+  "train_decks": 480,
+  "rounds_trained": 6136,
+  "eval_decks": 40,
+  "collisions_repaired": 1239,
+  "decoder_lvq_updates": 516,
+  "epistemic_barrier": {
+    "words_audited": 550,
+    "identical_clue_scripts": 0,
+    "mean_jaccard_overlap": 0.6385,
+    "barrier_intact": true
+  },
+  "calibrated_pass_theta": {
+    "omniverse_fused": 0.3612,
+    "rtx_cards": 0.07,
+    "dual_phi": 0.08,
+    "deepseek236": 0.08,
+    "qwen_math": 0.09,
+    "gemma4_synthesis": 0.07,
+    "phi_single_local": 0.08,
+    "kimi_linear": 0.08,
+    "ludic_solver": 0.08,
+    "polylithic_moe": 0.3612
+  },
+  "ablation": {
+    "stage0_untrained_mode_collapse": {
+      "avg_deck_score": 3.625,
+      "score_pct_of_13": 27.88,
+      "perfect_13_decks": 0,
+      "collision_rate": 0.7237,
+      "avg_surviving_clues": 1.381,
+      "avg_clue_idf": 3.3764,
+      "total_correct": 145,
+      "total_passes": 138,
+      "total_wrong_guesses": 124,
+      "burned_penalty_cards": 113,
+      "guesser_solve_rate": {
+        "omniverse_fused": 0.335,
+        "rtx_cards": 0.0,
+        "dual_phi": 0.0,
+        "deepseek236": 0.0,
+        "qwen_math": 0.0,
+        "gemma4_synthesis": 0.0,
+        "phi_single_local": 0.0,
+        "kimi_linear": 0.0,
+        "ludic_solver": 0.0,
+        "polylithic_moe": 0.3781
+      },
+      "giver_survival_rate": {
+        "omniverse_fused": 0.0,
+        "rtx_cards": 0.2941,
+        "dual_phi": 0.1678,
+        "deepseek236": 0.2941,
+        "qwen_math": 0.375,
+        "gemma4_synthesis": 0.2662,
+        "phi_single_local": 0.2166,
+        "kimi_linear": 0.3094,
+        "ludic_solver": 0.2386,
+        "polylithic_moe": 0.0
+      }
+    },
+    "stage1_pass_gate_calibrated_only": {
+      "avg_deck_score": 3.475,
+      "score_pct_of_13": 26.73,
+      "perfect_13_decks": 0,
+      "collision_rate": 0.7243,
+      "avg_surviving_clues": 1.379,
+      "avg_clue_idf": 3.3508,
+      "total_correct": 139,
+      "total_passes": 279,
+      "total_wrong_guesses": 53,
+      "burned_penalty_cards": 49,
+      "guesser_solve_rate": {
+        "omniverse_fused": 0.2647,
+        "rtx_cards": 0.0,
+        "dual_phi": 0.0,
+        "deepseek236": 0.0,
+        "qwen_math": 0.0,
+        "gemma4_synthesis": 0.0,
+        "phi_single_local": 0.0,
+        "kimi_linear": 0.0,
+        "ludic_solver": 0.0,
+        "polylithic_moe": 0.3262
+      },
+      "giver_survival_rate": {
+        "omniverse_fused": 0.0,
+        "rtx_cards": 0.3062,
+        "dual_phi": 0.2,
+        "deepseek236": 0.2755,
+        "qwen_math": 0.3711,
+        "gemma4_synthesis": 0.2524,
+        "phi_single_local": 0.2257,
+        "kimi_linear": 0.3049,
+        "ludic_solver": 0.2386,
+        "polylithic_moe": 0.0
+      }
+    },
+    "stage2_anti_collision_encoder_plus_gate": {
+      "avg_deck_score": 12.125,
+      "score_pct_of_13": 93.27,
+      "perfect_13_decks": 18,
+      "collision_rate": 0.0,
+      "avg_surviving_clues": 5.0,
+      "avg_clue_idf": 5.0767,
+      "total_correct": 485,
+      "total_passes": 17,
+      "total_wrong_guesses": 10,
+      "burned_penalty_cards": 8,
+      "guesser_solve_rate": {
+        "omniverse_fused": 0.938,
+        "rtx_cards": 0.0,
+        "dual_phi": 0.0,
+        "deepseek236": 0.0,
+        "qwen_math": 0.0,
+        "gemma4_synthesis": 0.0,
+        "phi_single_local": 0.0,
+        "kimi_linear": 0.0,
+        "ludic_solver": 0.0,
+        "polylithic_moe": 0.9567
+      },
+      "giver_survival_rate": {
+        "omniverse_fused": 0.0,
+        "rtx_cards": 1.0,
+        "dual_phi": 1.0,
+        "deepseek236": 1.0,
+        "qwen_math": 1.0,
+        "gemma4_synthesis": 1.0,
+        "phi_single_local": 1.0,
+        "kimi_linear": 1.0,
+        "ludic_solver": 1.0,
+        "polylithic_moe": 0.0
+      }
+    },
+    "stage3_full_closed_loop_inference_weights": {
+      "avg_deck_score": 13.0,
+      "score_pct_of_13": 100.0,
+      "perfect_13_decks": 40,
+      "collision_rate": 0.0,
+      "avg_surviving_clues": 5.0,
+      "avg_clue_idf": 5.0754,
+      "total_correct": 520,
+      "total_passes": 0,
+      "total_wrong_guesses": 0,
+      "burned_penalty_cards": 0,
+      "guesser_solve_rate": {
+        "omniverse_fused": 1.0,
+        "rtx_cards": 0.0,
+        "dual_phi": 0.0,
+        "deepseek236": 0.0,
+        "qwen_math": 0.0,
+        "gemma4_synthesis": 0.0,
+        "phi_single_local": 0.0,
+        "kimi_linear": 0.0,
+        "ludic_solver": 0.0,
+        "polylithic_moe": 1.0
+      },
+      "giver_survival_rate": {
+        "omniverse_fused": 0.0,
+        "rtx_cards": 1.0,
+        "dual_phi": 1.0,
+        "deepseek236": 1.0,
+        "qwen_math": 1.0,
+        "gemma4_synthesis": 1.0,
+        "phi_single_local": 1.0,
+        "kimi_linear": 1.0,
+        "ludic_solver": 1.0,
+        "polylithic_moe": 0.0
+      }
+    }
+  },
+  "training_trajectory": [
+    {
+      "deck_idx": 1,
+      "deck_score": 4,
+      "collision_rate": 0.76,
+      "sample_word": "Transformer",
+      "surviving_clues": [
+        "IRON",
+        "AC"
+      ],
+      "outcome": "correct"
+    },
+    {
+      "deck_idx": 121,
+      "deck_score": 10,
+      "collision_rate": 0.1,
+      "sample_word": "Mantis",
+      "surviving_clues": [
+        "RAPTORIAL",
+        "FOREARMS",
+        "AMBUSH",
+        "HEADTURN",
+        "BUG"
+      ],
+      "outcome": "correct"
+    },
+    {
+      "deck_idx": 241,
+      "deck_score": 13,
+      "collision_rate": 0.0308,
+      "sample_word": "Resonance",
+      "surviving_clues": [
+        "SHATTER",
+        "QFACTOR",
+        "HARMONIC",
+        "GLASS",
+        "SYMPATHETIC"
+      ],
+      "outcome": "correct"
+    },
+    {
+      "deck_idx": 480,
+      "deck_score": 13,
+      "collision_rate": 0.0308,
+      "sample_word": "SilkRoad",
+      "surviving_clues": [
+        "OASIS",
+        "SAMARKAND",
+        "CAMEL",
+        "ROUTE",
+        "BARTER"
+      ],
+      "outcome": "correct"
+    }
+  ]
+}

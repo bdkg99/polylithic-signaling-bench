@@ -1,8 +1,8 @@
 # The Ludological Micro-Card Swarm: Beyond Monolithic Autoregressive LLMs
 
-**Author:** Baruch Gurwitz — Polylithic (Boston, MA)  
+**Author:** Baruch Gurwitz — Polylithic Research Lab (Boston, MA)  
 **System Target:** Polylithic Supercomputer (`cluster-vip.local` / `mesh-node.local`)  
-**Status:** Working Paper v2.1 (Empirical 5k-Q Telemetry, `PSC-96` Blind Lewis-Signaling 2×2 Ablation & 950-Card `PHI1` Harvest Integrated)  
+**Status:** Working Paper v2.2 (Empirical 5k-Q Telemetry, 3-Game Ludological Signaling Trilogy `PSC-96`/`100`/`101` & 1,740-Card `PHI1` Harvest Integrated)  
 **Target Venue:** MLSys / NeurIPS Systems for Machine Learning Track  
 **Companion Edition:** [ELI13 Plain-English Edition & Jargon Glossary](paper_01_ludological_micro_card_swarm_eli13.md)
 
@@ -12,7 +12,7 @@
 
 Monolithic autoregressive transformers and dense multi-gigabyte GGUF checkpoints dominate contemporary AI inference, yet they impose severe systems-level pathologies: massive contiguous VRAM footprints, quadratic $O(N^2 d)$ attention scaling, black-box failure modes, conversational attractor latches, and multi-second cold-start reloads. We present the **Ludological Micro-Card Swarm Architecture**—a modular, deterministic, zero-GGUF alternative deployed on the **Polylithic Supercomputer (PSC)**, a 100.0 GB heterogeneous fabric combining 68.0 GB of coprocessor VRAM (`1,352 GB/s` across an NVIDIA RTX 3060, dual Intel Xeon Phi 7120P coprocessors with 488 hardware threads, and dual NVIDIA Tesla M40 GPUs) with 32.0 GB of Apple M1 Pro unified memory (`200 GB/s`), backed by a Tang Nano 9K FPGA, an Icarus ASIC, and a 3.26 TB NVMe vault holding **3.74M–4.10M+ inspectable 2-bit micro-cards** (`tlm19k`).
 
-Rather than routing prompts through dense neural layers, every incoming token stream undergoes deterministic $O(1)$ **Hand Evaluation** via the **Ludological Ante Protocol** and a 3-tier cascade router (`PSC-47`). When domain shifts or attractor residues are detected, **"The Fold" mechanic** (`PSC-29`, `PSC-77`) purges active registers in $< 2.4\ \mu\text{s}$ and dynamically streams task-specialized SwiGLU micro-cards into resident GDDR5/GDDR6 VRAM using adaptive top-$K$ selection ($K \in \{8, 12, 16, 24, 32\}$). We further integrate a sub-50 µs **Structural Tarot Swarm Engine** (`PSC-74`), an internal **Ludic Problem Solver** (`PSC-58/59/60/62`), an $O(1)$ **Kimi Linear Recurrent State Mixer** (`PSC-55/56`, `64.0 KB` L2-resident state), and a **Zero-Speech Blind Lewis-Signaling & Card-Mining Harness** (`PSC-96`, 118 semantic icons, 990 concepts, `0/990` shared scripts). Across a **5,000-query benchmark**, the symbolic router sustains **98,495.8 QPS** (`8.16 µs` P50, `18.86 µs` P99) with **48.9% mean bandwidth savings**; across a stratified 100-query live concurrency sweep, the Omniverse Fused Swarm achieves **100/100 completion**, **0 canned attractor leaks**, **0 boilerplate drift**, `303.54 ms` mean TTFT, and `378.1 tok/s` decode throughput; and across a 2,000-game `10 × 10` blind signaling tournament, cold-streak `?`-pivots plus wire-only Kohonen LVQ lift cross-mind alignment from **`72.32% → 95.96%`** (`950 / 990`, rescuing divergent-root concepts from `4.20% → 86.64%`) and harvest **`950` 2-bit `1IHP` micro-cards (`64,616 B`)** directly into the NVMe vault.
+Rather than routing prompts through dense neural layers, every incoming token stream undergoes deterministic $O(1)$ **Hand Evaluation** via the **Ludological Ante Protocol** and a 3-tier cascade router (`PSC-47`). When domain shifts or attractor residues are detected, **"The Fold" mechanic** (`PSC-29`, `PSC-77`) purges active registers in $< 2.4\ \mu\text{s}$ and dynamically streams task-specialized SwiGLU micro-cards into resident GDDR5/GDDR6 VRAM using adaptive top-$K$ selection ($K \in \{8, 12, 16, 24, 32\}$). We further integrate a sub-50 µs **Structural Tarot Swarm Engine** (`PSC-74`), an internal **Ludic Problem Solver** (`PSC-58/59/60/62`), an $O(1)$ **Kimi Linear Recurrent State Mixer** (`PSC-55/56`, `64.0 KB` L2-resident state), a `2.05 µs` **Tri-State Provenance Refusal Ledger** (`PSC-98`), and the three-game **Ludological Signaling & Card-Mining Trilogy** (`PSC-96` *Concept*, `PSC-100` *Just One*, and `PSC-101` *Ransom-Baba*). Across a **5,000-query benchmark**, the symbolic router sustains **98,495.8 QPS** (`8.16 µs` P50, `18.86 µs` P99) with **48.9% mean bandwidth savings**; across a stratified 100-query live concurrency sweep, the Omniverse Fused Swarm achieves **100/100 completion**, **0 canned attractor leaks**, and **0 boilerplate drift** (`303.54 ms` mean TTFT, `378.1 tok/s` decode). Across the 3-game signaling trilogy—with zero shared clue tables—`PSC-96` lifts 990-concept blind icon alignment from **`72.32% → 95.96%`** (rescuing divergent-root concepts from `4.20% → 86.64%`), `PSC-100` breaks 5-agent duplicate clue mode collapse across 550 words (**`72.37% → 0.00%`** deterministic / `85.2% → 9.6%` stochastic collisions, lifting 13-card cooperative decks from **`3.63 → 13.00 / 13`**, `99.82%` 5-agent solve rate), and `PSC-101` breaks the **`43.75%`** bag-of-words ceiling on 240 non-commutative `SPO+NOT` clauses to reach **`100.0%` (`240 / 240`)** exact world-state execution—distilling **`1,740` 2-bit `1IHP` micro-cards (`115,208 B`)** directly into the NVMe vault.
 
 ---
 
@@ -199,6 +199,47 @@ To test whether independent micro-card decks can align on novel abstractions wit
 
 - **Automated 2-Bit `PHI1` NVMe Card Harvest:** `bin/psc_96_card_miner.py` (`4.069 s`) distilled all **`950` converged signaling equilibria** (`153` high-confidence elites) into a **`64,616`-byte** hardware pack (`magic = 1IHP` / `0x50484931`, `68 B/card` = `60 B` dual-channel 120-dim 2-bit quaternary weights + `8 B` 64-bit fingerprint, `SHA-256: 6b9751cb8a169d2c91492e0c0515b81d5d5acc0d69eebd93350ae58e2ff6cc8a`) synced directly to `/mnt/fast_nvme/card_vault/`.
 
+### 5.5 Cooperative Anti-Collision Symmetry Breaking (`PSC-100`, Trilogy Act II: *Just One*)
+
+Whereas `PSC-96` tests 1-to-1 cross-ontology alignment, parallel specialist ensembles suffer a dual failure mode—**homogeneity / mode collapse**—whenever $M$ agents trained on overlapping corpora emit redundant highest-probability tokens. Modeled on Roudy & Sautter's cooperative party game *Just One* (*Spiel des Jahres*, 2018), `bin/psc_100_just_one.py` evaluates `10` PSC specialist decks across `110` tabletop cards (`550` Mystery Words, `0 / 550` identical clue scripts, `63.85%` mean Jaccard overlap): in each round, `5` clue-givers independently emit a single token $c_i$ without inter-agent communication, and a deterministic hardware-style cancellation sieve deletes every non-unique token ($\{c_i : |\{j : c_j = c_i\}| > 1\} \rightarrow \varnothing$) *before* the blind 6th teammate (`omniverse_fused` / `polylithic_moe`) decodes or passes (wrong guesses burn an extra deck card).
+
+- **Coupled 3-Law Symmetry-Breaking Learning (`480` Training Decks = `6,136` Rounds in `2.96 s`):**
+  1. *Orthogonal Niche Repulsion (`1,239` Collisions Repaired):* Whenever agents $i, j$ collide on token $c$, asymmetric repulsion ($\Delta w_{i,c} = -\eta_{\text{rep}} \cdot \text{rank}(i)$) pushes each specialist into a stable, high-IDF semantic niche (e.g., on *Resonance*, the 5 specialists separate cleanly into `SHATTER`, `QFACTOR`, `HARMONIC`, `GLASS`, `SYMPATHETIC`).
+  2. *Wire-Only Blind Decoder LVQ (`516` Updates):* Updates receiver prototypes strictly from *surviving* non-collided clues.
+  3. *Calibrated Abstention Gate ($\theta_m$):* Tunes each guesser's confidence threshold ($\bar{\theta} = 0.1352$) to `PASS` (`-1` card) rather than hallucinate (`-2` cards) under severe cancellation.
+
+| `PSC-100` 4-Stage Evaluation (`40` Held-Out 13-Card Decks = `520` Rounds) | Mean Deck Score (`/ 13`) | Duplicate Collision Rate | Surviving Clues / Round | Burned Penalty Cards |
+| :--- | :---: | :---: | :---: | :---: |
+| **Stage 0 · Untrained Mode Collapse** | `3.63 / 13` (`27.88%`) | `72.37%` (`85.2%` noisy) | `1.38 / 5.0` | `113` |
+| **Stage 1 · Calibrated Pass Gate $\theta$ Only** | `3.48 / 13` (`26.73%`) | `72.43%` | `1.38 / 5.0` | `49` (`-56.6%` burns) |
+| **Stage 2 · Niche Repulsion + Pass Gate $\theta$** | `12.13 / 13` (`93.27%`) | `0.00%` (`9.6%` noisy) | `5.00 / 5.0` | `8` |
+| **Stage 3 · Full Closed-Loop Niche + Blind LVQ** | **`13.00 / 13` (`100.0%`, `12.35` noisy)** | **`0.00%`** (`550/550` unique) | **`5.00 / 5.0`** (`IDF 5.08`) | **`0`** |
+
+- **2-Bit `PHI1` Specialist Niche Harvest:** `bin/psc_100_card_miner.py` (`0.303 s`) packs all **`550` orthogonalized word profiles** (`99.82%` full-550 5-agent solve rate) into a **`35,216`-byte** `1IHP` binary (`64 B/card`: `28 B` 10-agent encoder niche weights + `24 B` blind LVQ weights + `8 B` hash + `4 B` $\theta$ gate, `SHA-256: c6711aa24c953843d11d2b30fa527818be78fbcea4be7157827c8a3a74857b03`).
+
+### 5.6 Compositional Non-Commutative Word-Tile Sequencing (`PSC-101`, Trilogy Act III: *Ransom-Baba*)
+
+Unordered symbol sets (`PSC-96`) and orthogonal single-word clue bags (`PSC-100`) remain invariant under permutation, creating a hard representational ceiling whenever meaning depends on syntactic order, modifier attachment, or negation scope. Hybridizing constrained word-magnet sequencing (*Ransom Notes* / *Man Bites Dog*) with Teikari's *Baba Is You* (2019) executable rule verification, `bin/psc_101_word_sequencer.py` constructs `60` minimal-contrast frames yielding **`240` non-commutative `SPO+NOT` clauses** (`0 / 240` shared role trees) where **`180 / 240` clauses (`75.0%`) share identical unordered bags of words**:
+- `FWD_POS`: `COPPER HEATSINK COOLS HOT SILICON` vs. `REV_POS`: `HOT SILICON COOLS COPPER HEATSINK` (exact same 5 tokens, inverted causal polarity);
+- `MOD_SWAP`: `HOT HEATSINK COOLS COPPER SILICON` (exact same 5 tokens, swapped modifier binding) and noun/modifier homographs (e.g., `LIGHT`);
+- `FWD_NEG`: `COPPER HEATSINK NOT COOLS HOT SILICON` (operator-scoped negation).
+
+| `PSC-101` 4-Stage Sequencing Ablation (`240` Clauses, `75.0%` Identical BoW) | Exact World-State Accuracy | Exact Grammar Rate | Role-Swap Error | Modifier-Swap Error | Net Score (`/ 480`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Stage 0 · Bag-of-Words Ceiling (`PSC-100` Vector)** | `43.75%` (`105 / 240`) | `0.42%` | `37.08%` | `19.17%` | `+16` |
+| **Stage 1 · Untrained Scrambled Tile Permutation** | `20.83%` (`50 / 240`) | `0.42%` | `44.58%` | `27.50%` | `-89` |
+| **Stage 2 · Trained Positional Sender + BoW Receiver** | `43.75%` (`105 / 240`) | `100.00%` | `37.08%` | `19.17%` | `+121` |
+| **Stage 3 · Role-Slot + Asymmetric Bigrams + Offset LVQ** | **`100.00%` (`240 / 240`)** | **`100.00%`** | **`0.00%`** | **`0.00%`** | **`+480`** |
+
+Stage 2 isolates a critical architectural negative result: even when the sender emits `100.0%` grammatically ordered clauses, a permutation-invariant Bag-of-Words receiver remains trapped at **`43.75%`** (`37.08%` subject/object inversions). Coupling sender **Role-Slot Perceptrons + Asymmetric POS Bigrams** (`MOD→NOUN`, `NOUN→NEG`, `NEG→VERB`, `VERB→MOD` converging to `+3.00`, while invalid `NEG→NOUN` is suppressed to `-0.14`) with receiver **Relative-Offset LVQ** across `720` training rounds (`2.45 s`) achieves **`240 / 240` (`100.0%`)** exact world-state compilation and mines **`240` 64-byte 2-bit `PHI1` cards** (`15,376 B`, `SHA-256: f6c20c12228e35009069bddba3ec7126a951436e7b697436f01bd3541aa58af1`)—bringing total trilogy card harvest to **`1,740` 2-bit `PHI1` micro-cards (`115,208 B`)**.
+
+### 5.7 Tri-State Epistemic Provenance & Broken-Hop Refusal Ledger (`PSC-98`, Comparative Evaluation with Maslow)
+
+While PSC's Tier-0A *Ante* router bounds pre-inference dispatch to `8.16 µs` P50, flat subject–predicate–object (SPO) episodic graphs (`bin/psc_memory_graph.py`) lack explicit epistemic standing when conflicting or single-witness claims enter working memory. In concurrent independent work, Godsil's **Maslow** prototype (`thatREAguy/Maslow`, v0.10.47, Apache-2.0, 2026) demonstrates a complementary budget-gated architecture in Rust/Candle that separates structural retention from a `70,235`-parameter role-pointer TinyTransformer specialist (`maslow_v0947`):
+1. **Four-Valued Epistemic Ledger (`consistent` / `contradicted` / `unverified` / `absent`):** Neural specialist outputs enter strictly as `0`-witness *proposals* (`unverified` $\rightarrow$ `REFUSE`); conflicting evidence transitions a key to `contradicted` $\rightarrow$ `REFUSE` rather than silently selecting one value.
+2. **Multi-Hop Broken-Link Refusal (`2–4` Hops):** Traversing compositional relational chains halts and refuses if *any* intermediate edge is `unverified` or `contradicted`, preventing silent hop-skipping across uncorroborated links.
+3. **Live ROG Hub Reproduction & PSC Integration (`bin/psc_maslow_provenance_bench.py`, `data/psc_98_maslow_benchmark.json`):** Executing Maslow v0.10.47 natively on the ROG Master Hub passed all `163/163` Rust tests alongside `verify`, `foundation` (`3,705/3,705` weight-free canonical sentences), `diverse`, `hops` (with a locally trained `70,235`-parameter checkpoint), and `scale` (`10,006` records, `68.29 ms` bulk admission, **`2.0 µs` median / `2.0 µs` P95** recall, `0` unverified or contradicted assertions, `0` neural forwards on reload). Porting these exact invariants into PSC's Python `TriStateProvenanceLedger` over `10,010` cluster records achieved **`2.054 µs` P50 / `2.345 µs` P95** hash-indexed recall (`40.4×` faster than linear SPO scanning at `82.90 µs` P50) with `0` false assertions and deterministic `3`- and `4`-hop broken-link refusal prior to second-witness corroboration.
+
 ---
 
 ## 6. Empirical Evaluation, Benchmarks & Limitations
@@ -253,4 +294,14 @@ Two staged hardware extensions push the swarm's pre-routing and SwiGLU primitive
 The modular 2-bit weight-block swarm architecture demonstrates that heterogeneous, non-uniform hardware—spanning consumer GPUs, deprecated Knights Corner Xeon Phis, Maxwell Tesla M40s, Apple unified memory, FPGAs, and ASICs—can execute fast, inspectable, self-stabilizing AI workloads without monolithic autoregressive LLMs. By combining 2-bit SwiGLU weight blocks, sub-10 µs deterministic pre-inference rule routing, dynamic top-$K$ deck sifting, rule-based state-machine governors, and $O(1)$ linear-recurrent state mixing, the cluster achieves deterministic agility, zero attractor bleed, and linear horizontal extensibility.
 
 ---
+## References & Comparative Software Citations
+
+- Godsil, E. (2026). *Maslow: Budget-aware hierarchical gate with on-demand Candle specialists and tri-state fact provenance ledger* (Version 0.10.47) [Computer software, Apache-2.0]. GitHub. https://github.com/thatREAguy/Maslow
+- Hunicke, R., LeBlanc, M., & Zubek, R. (2004). MDA: A formal approach to game design and game research. *AAAI Workshop on Challenges in Game AI*.
+- Kohonen, T. (1988). *Self-Organization and Associative Memory* (LVQ2.1). Springer-Verlag.
+- Lewis, D. (1969). *Convention: A Philosophical Study*. Harvard University Press.
+- Rivollet, A., & Beaujannot, G. (2013). *Concept* [Board game]. Repos Production / Asmodee.
+- Roudy, L., & Sautter, B. (2018). *Just One* [Board game]. Repos Production / Asmodee.
+- Teikari, A. [Hempuli]. (2019). *Baba Is You* [Video game]. Hempuli Oy.
+
 *Document maintained under the Polylithic Supercomputer Operational Charter v2.4.*

@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PSC-96 — React Flow Concept Relationship Map & Weight Tuner</title>
-<link rel="stylesheet" href="https://unpkg.com/reactflow@11.11.4/dist/style.css" />
+<title>PSC-96 — LLM-Style Weight Matrix &amp; BertViz Flow Tuner</title>
 <style>
   :root {
     --bg: #ebdcb8; --panel: #f5ebd0; --panel2: #e3d2af; --border: #b89868;
@@ -15,49 +14,108 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: var(--sans); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; background: var(--panel); border-bottom: 2px solid var(--border); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; background: var(--panel); border-bottom: 2px solid var(--border); flex-shrink: 0; }
   .title { display: flex; align-items: center; gap: 8px; }
   .pill { background: linear-gradient(135deg, var(--accent), var(--spark)); color: #f5ebd0; font-weight: 800; font-size: .68rem; padding: 2px 7px; border-radius: 5px; }
   h1 { font-size: .92rem; font-weight: 800; }
   .btn { background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 4px 9px; border-radius: 6px; font-size: .74rem; cursor: pointer; text-decoration: none; font-weight: 600; }
   .btn:hover { border-color: var(--teal); }
   .btn.primary { background: linear-gradient(135deg, var(--accent), var(--spark)); color: #f5ebd0; border-color: transparent; }
-  .main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 290px; min-height: 0; }
-  #flowRoot { width: 100%; height: 100%; background: var(--bg); }
+  .main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 350px; min-height: 0; }
+  .matrix-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+  .toolbar { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--panel2); border-bottom: 1px solid var(--border); flex-wrap: wrap; flex-shrink: 0; }
+  .toolbar input, .toolbar select { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 3px 7px; font-size: .74rem; font-family: var(--sans); }
+  .toolbar input[type=text] { width: 160px; }
+  .view-tabs { display: flex; gap: 4px; }
+  .view-tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 3px 8px; border-radius: 5px; font-size: .72rem; font-weight: 700; cursor: pointer; }
+  .view-tab.active { background: var(--teal); color: #f5ebd0; border-color: var(--teal); }
+  .thresh-wrap { display: none; align-items: center; gap: 6px; font-size: .72rem; color: var(--muted); font-family: var(--mono); }
+  .thresh-wrap input[type=range] { width: 90px; margin: 0; }
+  .flow-wrap { flex: 1; position: relative; overflow: hidden; display: none; background: var(--bg); }
+  svg.flowmap { width: 100%; height: 100%; display: block; cursor: grab; }
+  .legend { display: flex; align-items: center; gap: 5px; margin-left: auto; font-size: .68rem; color: var(--muted); font-family: var(--mono); }
+  .legend-bar { width: 84px; height: 10px; border-radius: 3px; border: 1px solid var(--border); background: linear-gradient(90deg, #f5ebd0, #e88466, #8c5826, #1f6e8c); }
+  .matrix-scroll { flex: 1; overflow: auto; padding: 10px; position: relative; }
+  table.matrix { border-collapse: separate; border-spacing: 1px; font-family: var(--mono); font-size: 10px; }
+  table.matrix th { font-weight: 700; color: var(--text); background: var(--panel); position: sticky; z-index: 2; cursor: pointer; user-select: none; }
+  table.matrix th.col-hdr { top: 0; height: 96px; width: 16px; min-width: 16px; max-width: 16px; vertical-align: bottom; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  table.matrix th.col-hdr > div { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 90px; font-size: 9px; line-height: 16px; }
+  table.matrix th.row-hdr { left: 0; text-align: right; padding: 0 6px; white-space: nowrap; max-width: 155px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--border); height: 16px; font-size: 9.5px; }
+  table.matrix th.corner { top: 0; left: 0; z-index: 4; background: var(--panel2); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: right; padding: 4px 6px; font-size: 9px; color: var(--muted); }
+  table.matrix th.active-hdr { background: var(--teal); color: #f5ebd0; }
+  table.matrix th.hover-hdr { background: var(--panel2); color: var(--teal); }
+  table.matrix td.cell { width: 16px; height: 16px; min-width: 16px; max-width: 16px; text-align: center; cursor: pointer; border-radius: 2px; transition: transform .05s; }
+  table.matrix td.cell:hover { outline: 2px solid var(--text); z-index: 3; position: relative; }
+  table.matrix td.cell.diag { outline: 1px solid var(--teal); font-size: 8px; font-weight: 800; color: var(--text); }
+  table.matrix td.cell.crosshair { box-shadow: inset 0 0 0 1px rgba(31,110,140,0.45); }
+  .tooltip { position: fixed; pointer-events: none; background: #281a10; color: #f5ebd0; padding: 5px 8px; border-radius: 6px; font-size: .70rem; font-family: var(--mono); z-index: 50; box-shadow: 0 4px 12px rgba(0,0,0,.25); display: none; max-width: 280px; }
   aside { background: var(--panel); border-left: 2px solid var(--border); padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
   .card { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
   .card h2 { font-size: .80rem; margin-bottom: 4px; }
   .muted { font-size: .72rem; color: var(--muted); line-height: 1.3; }
   input[type=range] { width: 100%; margin: 6px 0; }
   .tag { display: inline-block; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: .66rem; font-family: var(--mono); margin: 2px 2px 0 0; }
-  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 6px; font-size: .66rem; font-family: var(--mono); max-height: 170px; overflow: auto; }
-  .rf-node { background: var(--panel); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 9px; min-width: 120px; text-align: center; box-shadow: 0 2px 6px rgba(40,26,16,.12); }
-  .rf-node.selected { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(31,110,140,.28); }
-  .rf-node .nm { font-weight: 800; font-size: .76rem; color: var(--text); }
-  .rf-node .wt { font-family: var(--mono); font-size: .66rem; color: var(--teal); margin-top: 2px; }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 6px; font-size: .66rem; font-family: var(--mono); max-height: 130px; overflow: auto; }
+  .bertviz-wrap { margin-top: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 6px; max-height: 250px; overflow-y: auto; }
+  .bertviz-hdr { display: flex; justify-content: space-between; font-size: .66rem; font-family: var(--mono); color: var(--muted); margin-bottom: 4px; }
+  svg.bertviz { width: 100%; display: block; }
 </style>
 </head>
 <body>
 <header>
   <div class="title">
     <span class="pill">PSC-96</span>
-    <h1>Concept Relationship Map &amp; Weight Tuner (React Flow)</h1>
+    <h1>Concept Weight Matrix &amp; BertViz Flow Tuner</h1>
   </div>
   <div style="display:flex;gap:6px;align-items:center">
     <a class="btn" href="psc_96_concept_frontic.html">⚔️ Back to Game</a>
-    <a class="btn" href="../index.html">← polylithic.io</a>
+    <a class="btn" href="https://polylithic.io/">← polylithic.io</a>
   </div>
 </header>
 <div class="main">
-  <div id="flowRoot"></div>
+  <div class="matrix-pane">
+    <div class="toolbar">
+      <div class="view-tabs">
+        <button class="view-tab active" id="tabMatrix">▦ Weight Matrix</button>
+        <button class="view-tab" id="tabFlow">🕸️ Clustered Flow Map</button>
+      </div>
+      <input type="text" id="filterInput" placeholder="Filter concepts..." />
+      <select id="sortSelect">
+        <option value="degree">Sort: Hubs (Degree)</option>
+        <option value="weight">Sort: Node Weight (High → Low)</option>
+        <option value="winrate">Sort: Win Rate</option>
+        <option value="alpha">Sort: Alphabetical</option>
+      </select>
+      <div class="thresh-wrap" id="threshWrap">
+        <select id="flowRuleSelect">
+          <option value="top2">Constellation: Top-2 Closest</option>
+          <option value="top3">Constellation: Top-3 Closest</option>
+          <option value="thresh">Threshold: Min Weight</option>
+        </select>
+        <span id="threshControls" style="display:none;align-items:center;gap:5px">
+          <span>w ≥ <b id="threshVal">10</b></span>
+          <input type="range" id="threshSlider" min="7" max="14" step="1" value="10" />
+        </span>
+      </div>
+      <div class="legend" id="matrixLegend">
+        <span>0</span>
+        <div class="legend-bar"></div>
+        <span id="maxEdgeLbl">14</span>
+        <span>edge weight</span>
+      </div>
+    </div>
+    <div class="matrix-scroll" id="matrixScroll"></div>
+    <div class="flow-wrap" id="flowWrap"><svg class="flowmap" id="flowSvg"></svg></div>
+    <div class="tooltip" id="matrixTooltip"></div>
+  </div>
   <aside>
     <div class="card">
-      <h2>🕸️ Collected Graph (475 Games)</h2>
-      <div class="muted">60 top concepts connected by 150 shared-icon + LVQ edges from <code>psc_96_game_ledger.jsonl</code>. Click any node to adjust its weight and propagate to neighbors.</div>
+      <h2>🧠 LLM-Style Weight Matrix (475 Games)</h2>
+      <div class="muted">60×60 matrix of shared-icon + LVQ weights from <code>psc_96_game_ledger.jsonl</code>. Click any concept or cell to inspect its BertViz attention flow and tune its weight.</div>
     </div>
     <div class="card" id="inspector">
-      <h2>⚖️ Weight Tuner</h2>
-      <div class="muted" id="selPrompt">Click a word/phrase node on the React Flow canvas to tune its weight.</div>
+      <h2>⚖️ Weight Tuner &amp; BertViz Flow</h2>
+      <div class="muted" id="selPrompt">Click any concept row, column, or matrix cell to view its weighted connections and tune its weight.</div>
       <div id="selControls" style="display:none">
         <div style="font-weight:800;font-size:.86rem;margin-top:4px" id="selName"></div>
         <div class="muted" id="selStats"></div>
@@ -66,6 +124,10 @@
         <div id="selIcons" style="margin-top:4px"></div>
         <div class="muted" style="margin-top:6px;font-weight:700">Words Used to Guess:</div>
         <div id="selGuesses" style="margin-top:2px"></div>
+        <div class="bertviz-wrap" id="bertvizWrap">
+          <div class="bertviz-hdr"><span>SOURCE</span><span>ATTENTION / EDGE WEIGHT</span></div>
+          <svg class="bertviz" id="bertvizSvg"></svg>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -77,141 +139,390 @@
   </aside>
 </div>
 
-<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/reactflow@11.11.4/dist/umd/index.js"></script>
 <script>
 const GRAPH_DATA = {"nodes": [{"id": "Space Suit", "plays": 5, "wins": 5, "weight": 1.6, "topIcons": ["OBJECT", "COLD", "OPTICS", "SPACE"], "guesses": ["Space Suit (\u00d75)"]}, {"id": "Method to the Madness", "plays": 5, "wins": 5, "weight": 1.5, "topIcons": ["HIDE", "IDEA", "RULE", "LANGUAGE"], "guesses": ["Method to the Madness (\u00d75)"]}, {"id": "Steal the Show", "plays": 4, "wins": 3, "weight": 1.84, "topIcons": ["PERSON", "OPTICS", "LOUD", "ART"], "guesses": ["Steal the Show (\u00d73)", "Fermentation (\u00d71)"]}, {"id": "Canoe", "plays": 4, "wins": 3, "weight": 1.42, "topIcons": ["WATER", "MOVE", "PERSON", "FLOAT"], "guesses": ["Canoe (\u00d73)", "Quicksand (\u00d71)"]}, {"id": "Chimera", "plays": 4, "wins": 3, "weight": 1.25, "topIcons": ["MANY", "OPPOSITE", "RARE", "SHARP"], "guesses": ["Chimera (\u00d73)", "Harmonica (\u00d71)"]}, {"id": "Fishing Rod", "plays": 4, "wins": 1, "weight": 0.75, "topIcons": ["SPIN", "WATER", "TIME", "PART_OF"], "guesses": ["Echolocation (\u00d71)", "Suspension Bridge (\u00d71)", "Corkscrew (\u00d71)", "Fishing Rod (\u00d71)"]}, {"id": "Let Sleeping Dogs Lie", "plays": 4, "wins": 2, "weight": 1.35, "topIcons": ["MOVE", "LANGUAGE", "SOFT", "EVENT"], "guesses": ["Let Sleeping Dogs Lie (\u00d72)", "Scapegoat (\u00d71)", "Throw in the Towel (\u00d71)"]}, {"id": "Too Many Cooks Spoil the Broth", "plays": 4, "wins": 3, "weight": 1.25, "topIcons": ["MERGE", "OPPOSITE", "PERSON", "MANY"], "guesses": ["Too Many Cooks Spoil the Broth (\u00d73)", "Anesthesia (\u00d71)"]}, {"id": "Prism", "plays": 4, "wins": 2, "weight": 1.34, "topIcons": ["TRANSPARENT", "PHYSICS", "SHARP", "SIGNAL"], "guesses": ["Prism (\u00d72)", "Space Suit (\u00d72)"]}, {"id": "Griffin", "plays": 4, "wins": 3, "weight": 1.25, "topIcons": ["AIR", "ANIMAL", "STORE", "MERGE"], "guesses": ["Griffin (\u00d73)", "Space Shuttle (\u00d71)"]}, {"id": "Lookup Table LUT", "plays": 4, "wins": 3, "weight": 1.25, "topIcons": ["STORE", "MEMORY", "RULE", "CHIP"], "guesses": ["Lookup Table LUT (\u00d73)", "Bagpipes (\u00d71)"]}, {"id": "Bloom Filter", "plays": 4, "wins": 4, "weight": 1.6, "topIcons": ["CODE", "PROBABILITY", "FILTER", "SMALL"], "guesses": ["Bloom Filter (\u00d74)"]}, {"id": "Distillation", "plays": 4, "wins": 4, "weight": 1.5, "topIcons": ["LIQUID", "FLOAT", "GAS", "SCIENCE"], "guesses": ["Distillation (\u00d74)"]}, {"id": "Roald Amundsen", "plays": 4, "wins": 0, "weight": 0.5, "topIcons": ["PLACE", "MANY", "ANIMAL", "WHITE"], "guesses": ["Hades (\u00d72)", "Zebra (\u00d71)", "Comet (\u00d71)"]}, {"id": "Walking on Air", "plays": 4, "wins": 4, "weight": 1.5, "topIcons": ["LIGHT", "LANGUAGE", "IDEA", "BRIGHT"], "guesses": ["Walking on Air (\u00d74)"]}, {"id": "Tornado", "plays": 3, "wins": 3, "weight": 1.92, "topIcons": ["EVENT", "AIR", "SPIN", "LOUD"], "guesses": ["Tornado (\u00d73)"]}, {"id": "Drop the Ball", "plays": 3, "wins": 3, "weight": 1.88, "topIcons": ["SPLIT", "LANGUAGE", "OBJECT", "PERSON"], "guesses": ["Drop the Ball (\u00d73)"]}, {"id": "Hilbert's Grand Hotel", "plays": 3, "wins": 3, "weight": 1.6, "topIcons": ["MATH", "INSIDE", "SPACE", "SOLID"], "guesses": ["Hilbert's Grand Hotel (\u00d73)"]}, {"id": "Bury the Hatchet", "plays": 3, "wins": 3, "weight": 1.61, "topIcons": ["HIDE", "TOOL", "LANGUAGE", "HEAL"], "guesses": ["Bury the Hatchet (\u00d73)"]}, {"id": "Suez Canal", "plays": 3, "wins": 3, "weight": 1.69, "topIcons": ["WATER", "PLACE", "ROUTE", "VEHICLE"], "guesses": ["Suez Canal (\u00d73)"]}, {"id": "Bowling Pin", "plays": 3, "wins": 3, "weight": 1.62, "topIcons": ["MANY", "ROUND", "WHITE", "GAME"], "guesses": ["Bowling Pin (\u00d73)"]}, {"id": "Split Hairs", "plays": 3, "wins": 3, "weight": 1.58, "topIcons": ["BIOLOGY", "LANGUAGE", "BOUNDARY", "SLOW"], "guesses": ["Split Hairs (\u00d73)"]}, {"id": "Holy Grail", "plays": 3, "wins": 3, "weight": 1.6, "topIcons": ["RARE", "HOLLOW", "OBJECT", "LIQUID"], "guesses": ["Holy Grail (\u00d73)"]}, {"id": "Snowball Effect", "plays": 3, "wins": 2, "weight": 1.17, "topIcons": ["SPIN", "PHYSICS", "GROW", "BIG"], "guesses": ["Snowball Effect (\u00d72)", "Butterfly Effect (\u00d71)"]}, {"id": "Hash Table", "plays": 3, "wins": 0, "weight": 0.65, "topIcons": ["SEARCH", "ONE", "MANY", "OBJECT"], "guesses": ["Mitosis (\u00d71)", "L1 Instruction Cache (\u00d71)", "Page Fault (\u00d71)"]}, {"id": "Jellyfish", "plays": 3, "wins": 2, "weight": 1.17, "topIcons": ["TRANSPARENT", "ELECTRICITY", "MANY", "FLOW"], "guesses": ["Jellyfish (\u00d72)", "Windmill (\u00d71)"]}, {"id": "Mark and Sweep", "plays": 3, "wins": 0, "weight": 0.85, "topIcons": ["MANY", "OBJECT", "DECAY", "TOOL"], "guesses": ["Page Fault (\u00d72)", "Coral Reef (\u00d71)"]}, {"id": "Pacemaker", "plays": 3, "wins": 2, "weight": 1.44, "topIcons": ["MACHINE", "OBJECT", "SMALL", "TIME"], "guesses": ["Pacemaker (\u00d72)", "Solar Panel (\u00d71)"]}, {"id": "Skis", "plays": 3, "wins": 1, "weight": 1.1, "topIcons": ["WATER", "PARALLEL", "SHARP", "WHITE"], "guesses": ["Skis (\u00d71)", "Ice Skates (\u00d71)", "Dead Sea (\u00d71)"]}, {"id": "Boxing Gloves", "plays": 3, "wins": 3, "weight": 1.5, "topIcons": ["GAME", "SOFT", "OPPOSITE", "PERSON"], "guesses": ["Boxing Gloves (\u00d73)"]}, {"id": "Plato's Cave", "plays": 3, "wins": 2, "weight": 1.44, "topIcons": ["IDEA", "OPTICS", "BLACK", "EARTH"], "guesses": ["Plato's Cave (\u00d72)", "Look Before You Leap (\u00d71)"]}, {"id": "Rainbow", "plays": 3, "wins": 0, "weight": 0.76, "topIcons": ["MANY", "ROUND", "OPTICS", "WATER"], "guesses": ["Aurora Borealis (\u00d72)", "Flute (\u00d71)"]}, {"id": "Smoke and Mirrors", "plays": 3, "wins": 2, "weight": 1.17, "topIcons": ["SPIN", "GAS", "LANGUAGE", "OPTICS"], "guesses": ["Smoke and Mirrors (\u00d72)", "Echolocation (\u00d71)"]}, {"id": "Voyager Golden Record", "plays": 3, "wins": 1, "weight": 1.0, "topIcons": ["YELLOW", "MUSIC", "OLD", "STORY"], "guesses": ["Voyager Golden Record (\u00d71)", "Terracotta Army (\u00d71)", "Wedding Ring (\u00d71)"]}, {"id": "Stethoscope", "plays": 3, "wins": 2, "weight": 1.17, "topIcons": ["BIOLOGY", "PERSON", "CONNECT", "ACOUSTICS"], "guesses": ["Stethoscope (\u00d72)", "Helmet (\u00d71)"]}, {"id": "Birdhouse", "plays": 3, "wins": 3, "weight": 1.5, "topIcons": ["ANIMAL", "INSIDE", "PART_OF", "SMALL"], "guesses": ["Birdhouse (\u00d73)"]}, {"id": "Fiber Optics", "plays": 3, "wins": 2, "weight": 1.17, "topIcons": ["FAST", "OPTICS", "SMALL", "OBJECT"], "guesses": ["Fiber Optics (\u00d72)", "Comet (\u00d71)"]}, {"id": "PCIe BAR Mapping", "plays": 3, "wins": 3, "weight": 1.5, "topIcons": ["TRANSPARENT", "BOUNDARY", "MEMORY", "HARDWARE"], "guesses": ["PCIe BAR Mapping (\u00d73)"]}, {"id": "Yo-Yo", "plays": 2, "wins": 1, "weight": 1.51, "topIcons": ["ROUND", "SINK", "MOVE", "FLY"], "guesses": ["Firewall (\u00d71)", "Yo-Yo (\u00d71)"]}, {"id": "Helicopter", "plays": 2, "wins": 0, "weight": 0.93, "topIcons": ["ONE", "HEAL", "OUTSIDE", "FLY"], "guesses": ["Kite (\u00d71)", "Airplane (\u00d71)"]}, {"id": "Soup", "plays": 2, "wins": 1, "weight": 1.31, "topIcons": ["MANY", "HEAL", "ROUND", "HOT"], "guesses": ["Saturn's Rings (\u00d71)", "Soup (\u00d71)"]}, {"id": "Donut", "plays": 2, "wins": 2, "weight": 1.82, "topIcons": ["ROUND", "OUTSIDE", "RED", "INSIDE"], "guesses": ["Donut (\u00d72)"]}, {"id": "Marie Curie", "plays": 2, "wins": 1, "weight": 1.21, "topIcons": ["SCIENCE", "RARE", "IDEA", "HISTORY"], "guesses": ["Symbiosis (\u00d71)", "Marie Curie (\u00d71)"]}, {"id": "Monty Hall Problem", "plays": 2, "wins": 0, "weight": 0.84, "topIcons": ["MANY", "ONE", "ANIMAL", "VEHICLE"], "guesses": ["Triple Modular Redundancy (\u00d71)", "Birthday Paradox (\u00d71)"]}, {"id": "Terracotta Army", "plays": 2, "wins": 2, "weight": 1.84, "topIcons": ["MANY", "SECURITY", "BUILDING", "MINERAL"], "guesses": ["Terracotta Army (\u00d72)"]}, {"id": "Sushi", "plays": 2, "wins": 2, "weight": 1.85, "topIcons": ["ROUND", "ANIMAL", "WHITE", "COLD"], "guesses": ["Sushi (\u00d72)"]}, {"id": "Anchor", "plays": 2, "wins": 2, "weight": 1.72, "topIcons": ["WATER", "HEAVY", "OBJECT", "SINK"], "guesses": ["Anchor (\u00d72)"]}, {"id": "Black Hole", "plays": 2, "wins": 1, "weight": 1.22, "topIcons": ["PHYSICS", "HIDE", "TIME", "OPTICS"], "guesses": ["Oak Tree (\u00d71)", "Black Hole (\u00d71)"]}, {"id": "Throw in the Towel", "plays": 2, "wins": 1, "weight": 1.36, "topIcons": ["OBJECT", "GAME", "MOVE", "PERSON"], "guesses": ["Abacus (\u00d71)", "Throw in the Towel (\u00d71)"]}, {"id": "Cost an Arm and a Leg", "plays": 2, "wins": 1, "weight": 1.25, "topIcons": ["MINERAL", "RARE", "BIOLOGY", "YELLOW"], "guesses": ["Antibiotic (\u00d71)", "Cost an Arm and a Leg (\u00d71)"]}, {"id": "Eye of a Needle", "plays": 2, "wins": 1, "weight": 1.13, "topIcons": ["SHARP", "LANGUAGE", "SMALL", "MOVE"], "guesses": ["Eye of a Needle (\u00d71)", "Page Fault (\u00d71)"]}, {"id": "Loki", "plays": 2, "wins": 1, "weight": 1.2, "topIcons": ["HIDE", "ANIMAL", "FIRE", "SWITCH"], "guesses": ["Trojan Horse (\u00d71)", "Loki (\u00d71)"]}, {"id": "Penguin", "plays": 2, "wins": 2, "weight": 1.78, "topIcons": ["WATER", "ANIMAL", "COLD", "BLACK"], "guesses": ["Penguin (\u00d72)"]}, {"id": "Mandelbrot Set", "plays": 2, "wins": 1, "weight": 1.1, "topIcons": ["BOUNDARY", "EXPAND", "DARK", "COMPUTE"], "guesses": ["Symphony Orchestra (\u00d71)", "Mandelbrot Set (\u00d71)"]}, {"id": "Mirage", "plays": 2, "wins": 1, "weight": 1.25, "topIcons": ["YELLOW", "AIR", "HOT", "IDEA"], "guesses": ["Just-in-Time Compiler (\u00d71)", "Mirage (\u00d71)"]}, {"id": "Nebula", "plays": 2, "wins": 2, "weight": 1.62, "topIcons": ["CELESTIAL", "NEW", "RED", "GROW"], "guesses": ["Nebula (\u00d72)"]}, {"id": "Kangaroo", "plays": 2, "wins": 1, "weight": 1.12, "topIcons": ["PLACE", "INSIDE", "HOT", "PART_OF"], "guesses": ["Soccer Ball (\u00d71)", "Kangaroo (\u00d71)"]}, {"id": "Mole", "plays": 2, "wins": 1, "weight": 1.13, "topIcons": ["EARTH", "SEARCH", "OPTICS", "ZERO"], "guesses": ["Out-of-Order Execution (\u00d71)", "Mole (\u00d71)"]}, {"id": "Socrates", "plays": 2, "wins": 2, "weight": 1.68, "topIcons": ["SEARCH", "OLD", "PERSON", "FAULT"], "guesses": ["Socrates (\u00d72)"]}, {"id": "Absolute Zero", "plays": 2, "wins": 1, "weight": 1.09, "topIcons": ["OBJECT", "PHYSICS", "BOUNDARY", "COLD"], "guesses": ["Seesaw (\u00d71)", "Absolute Zero (\u00d71)"]}], "edges": [{"source": "Marie Curie", "target": "Tornado", "weight": 14, "shared": ["BIOLOGY", "BRIGHT", "CELESTIAL"]}, {"source": "Tornado", "target": "Yo-Yo", "weight": 14, "shared": ["BRIGHT", "DARK", "FAST"]}, {"source": "Mirage", "target": "Tornado", "weight": 14, "shared": ["ACOUSTICS", "AIR", "CELESTIAL"]}, {"source": "Steal the Show", "target": "Tornado", "weight": 13, "shared": ["BRIGHT", "CELESTIAL", "COMPRESS"]}, {"source": "Let Sleeping Dogs Lie", "target": "Throw in the Towel", "weight": 13, "shared": ["ANIMAL", "BLOCK", "EVENT"]}, {"source": "Black Hole", "target": "Tornado", "weight": 12, "shared": ["CELESTIAL", "DARK", "EARTH"]}, {"source": "Donut", "target": "Steal the Show", "weight": 12, "shared": ["ANIMAL", "BRIGHT", "HARD"]}, {"source": "Steal the Show", "target": "Yo-Yo", "weight": 12, "shared": ["ANIMAL", "BRIGHT", "FAST"]}, {"source": "Helicopter", "target": "Tornado", "weight": 12, "shared": ["AIR", "CELESTIAL", "FAST"]}, {"source": "Mirage", "target": "Plato's Cave", "weight": 12, "shared": ["BLACK", "CELESTIAL", "EARTH"]}, {"source": "Donut", "target": "Sushi", "weight": 12, "shared": ["ANIMAL", "FOOD", "GREEN"]}, {"source": "Donut", "target": "Drop the Ball", "weight": 11, "shared": ["FOOD", "INSIDE", "MANY"]}, {"source": "Donut", "target": "Soup", "weight": 11, "shared": ["CONNECT", "FOOD", "HARD"]}, {"source": "Marie Curie", "target": "Soup", "weight": 11, "shared": ["CELESTIAL", "DECAY", "FOOD"]}, {"source": "Marie Curie", "target": "Yo-Yo", "weight": 11, "shared": ["BRIGHT", "MANY", "MINERAL"]}, {"source": "Soup", "target": "Tornado", "weight": 11, "shared": ["CELESTIAL", "COLD", "FAST"]}, {"source": "Soup", "target": "Yo-Yo", "weight": 11, "shared": ["CONNECT", "FAST", "HARD"]}, {"source": "Split Hairs", "target": "Steal the Show", "weight": 11, "shared": ["ANIMAL", "ART", "BRIGHT"]}, {"source": "Steal the Show", "target": "Terracotta Army", "weight": 11, "shared": ["ANIMAL", "BIG", "BUILDING"]}, {"source": "Canoe", "target": "Tornado", "weight": 11, "shared": ["CELESTIAL", "DARK", "HOT"]}, {"source": "Prism", "target": "Space Suit", "weight": 11, "shared": ["AIR", "OBJECT", "OPTICS"]}, {"source": "Donut", "target": "Terracotta Army", "weight": 10, "shared": ["ANIMAL", "FOOD", "GREEN"]}, {"source": "Donut", "target": "Yo-Yo", "weight": 10, "shared": ["ANIMAL", "BRIGHT", "CONNECT"]}, {"source": "Drop the Ball", "target": "Steal the Show", "weight": 10, "shared": ["EVENT", "INSIDE", "LANGUAGE"]}, {"source": "Drop the Ball", "target": "Tornado", "weight": 10, "shared": ["AIR", "EVENT", "FAULT"]}, {"source": "Jellyfish", "target": "Yo-Yo", "weight": 10, "shared": ["ANIMAL", "BRIGHT", "MANY"]}, {"source": "Loki", "target": "Monty Hall Problem", "weight": 10, "shared": ["ANIMAL", "EVENT", "FIRE"]}, {"source": "Loki", "target": "Steal the Show", "weight": 10, "shared": ["ANIMAL", "ART", "BRIGHT"]}, {"source": "Loki", "target": "Tornado", "weight": 10, "shared": ["BRIGHT", "EVENT", "FAST"]}, {"source": "Marie Curie", "target": "Socrates", "weight": 10, "shared": ["FAULT", "IDEA", "MANY"]}, {"source": "Monty Hall Problem", "target": "Tornado", "weight": 10, "shared": ["EVENT", "HIDE", "MANY"]}, {"source": "Socrates", "target": "Tornado", "weight": 10, "shared": ["DARK", "FAULT", "HIDE"]}, {"source": "Terracotta Army", "target": "Tornado", "weight": 10, "shared": ["COMPRESS", "EARTH", "FAULT"]}, {"source": "Anchor", "target": "Voyager Golden Record", "weight": 10, "shared": ["EARTH", "MINERAL", "MUSIC"]}, {"source": "Let Sleeping Dogs Lie", "target": "Steal the Show", "weight": 10, "shared": ["ANIMAL", "EVENT", "HARD"]}, {"source": "Steal the Show", "target": "Throw in the Towel", "weight": 10, "shared": ["ANIMAL", "EVENT", "LANGUAGE"]}, {"source": "Eye of a Needle", "target": "Terracotta Army", "weight": 10, "shared": ["FAULT", "HARD", "HISTORY"]}, {"source": "Space Suit", "target": "Tornado", "weight": 10, "shared": ["AIR", "BIOLOGY", "COLD"]}, {"source": "Helicopter", "target": "Steal the Show", "weight": 10, "shared": ["CELESTIAL", "FAST", "FLY"]}, {"source": "Steal the Show", "target": "Sushi", "weight": 10, "shared": ["ANIMAL", "FLAT", "INSIDE"]}, {"source": "Black Hole", "target": "Yo-Yo", "weight": 9, "shared": ["DARK", "HARD", "MANY"]}, {"source": "Bowling Pin", "target": "Yo-Yo", "weight": 9, "shared": ["BLACK", "CONNECT", "GAME"]}, {"source": "Donut", "target": "Mole", "weight": 9, "shared": ["ANIMAL", "GREEN", "INSIDE"]}, {"source": "Donut", "target": "Penguin", "weight": 9, "shared": ["ANIMAL", "FOOD", "GAS"]}, {"source": "Drop the Ball", "target": "Too Many Cooks Spoil the Broth", "weight": 9, "shared": ["AFTER", "EVENT", "FAULT"]}, {"source": "Drop the Ball", "target": "Yo-Yo", "weight": 9, "shared": ["BLACK", "GAME", "MANY"]}, {"source": "Loki", "target": "Terracotta Army", "weight": 9, "shared": ["ANIMAL", "FLAT", "HIDE"]}, {"source": "Marie Curie", "target": "Steal the Show", "weight": 9, "shared": ["BRIGHT", "CELESTIAL", "IDEA"]}, {"source": "Penguin", "target": "Roald Amundsen", "weight": 9, "shared": ["ANIMAL", "COLD", "EARTH"]}, {"source": "Socrates", "target": "Steal the Show", "weight": 9, "shared": ["EXPAND", "IDEA", "LANGUAGE"]}, {"source": "Bury the Hatchet", "target": "Throw in the Towel", "weight": 9, "shared": ["COMMON", "LANGUAGE", "MOVE"]}, {"source": "Cost an Arm and a Leg", "target": "Drop the Ball", "weight": 9, "shared": ["FOOD", "LANGUAGE", "OBJECT"]}, {"source": "Cost an Arm and a Leg", "target": "Steal the Show", "weight": 9, "shared": ["BIG", "BRIGHT", "CODE"]}, {"source": "Drop the Ball", "target": "Eye of a Needle", "weight": 9, "shared": ["FAULT", "INSIDE", "LANGUAGE"]}, {"source": "Drop the Ball", "target": "Throw in the Towel", "weight": 9, "shared": ["AFTER", "EVENT", "GAME"]}, {"source": "Eye of a Needle", "target": "Steal the Show", "weight": 9, "shared": ["HARD", "INSIDE", "LANGUAGE"]}, {"source": "Eye of a Needle", "target": "Throw in the Towel", "weight": 9, "shared": ["HOLLOW", "LANGUAGE", "MOVE"]}, {"source": "Nebula", "target": "Steal the Show", "weight": 9, "shared": ["ART", "BRIGHT", "BUILDING"]}, {"source": "Split Hairs", "target": "Throw in the Towel", "weight": 9, "shared": ["ANIMAL", "BIOLOGY", "BOUNDARY"]}, {"source": "Hilbert's Grand Hotel", "target": "Steal the Show", "weight": 9, "shared": ["BRIGHT", "BUILDING", "EXPAND"]}, {"source": "Holy Grail", "target": "Tornado", "weight": 9, "shared": ["BIOLOGY", "BRIGHT", "LIQUID"]}, {"source": "Bury the Hatchet", "target": "Tornado", "weight": 9, "shared": ["DARK", "EARTH", "FAULT"]}, {"source": "Helicopter", "target": "Soup", "weight": 9, "shared": ["CELESTIAL", "FAST", "HEAL"]}, {"source": "Throw in the Towel", "target": "Tornado", "weight": 9, "shared": ["BIOLOGY", "EVENT", "LOUD"]}, {"source": "Helicopter", "target": "Yo-Yo", "weight": 9, "shared": ["FAST", "FLY", "GAME"]}, {"source": "Kangaroo", "target": "Mole", "weight": 9, "shared": ["ANIMAL", "EARTH", "HEAVY"]}, {"source": "Kangaroo", "target": "Penguin", "weight": 9, "shared": ["ANIMAL", "BIG", "BLACK"]}, {"source": "Plato's Cave", "target": "Tornado", "weight": 9, "shared": ["CELESTIAL", "DARK", "EARTH"]}, {"source": "Sushi", "target": "Yo-Yo", "weight": 9, "shared": ["ANIMAL", "BLACK", "PART_OF"]}, {"source": "Penguin", "target": "Sushi", "weight": 9, "shared": ["ANIMAL", "BLACK", "COLD"]}, {"source": "Fishing Rod", "target": "Yo-Yo", "weight": 9, "shared": ["ANIMAL", "CONNECT", "PART_OF"]}, {"source": "Anchor", "target": "Chimera", "weight": 8, "shared": ["EARTH", "MANY", "MUSIC"]}, {"source": "Anchor", "target": "Monty Hall Problem", "weight": 8, "shared": ["MANY", "OBJECT", "PERSON"]}, {"source": "Anchor", "target": "Terracotta Army", "weight": 8, "shared": ["BIG", "EARTH", "MANY"]}, {"source": "Anchor", "target": "Tornado", "weight": 8, "shared": ["EARTH", "MANY", "MINERAL"]}, {"source": "Black Hole", "target": "Penguin", "weight": 8, "shared": ["BIG", "EARTH", "MANY"]}, {"source": "Chimera", "target": "Loki", "weight": 8, "shared": ["ANIMAL", "EVENT", "FIRE"]}, {"source": "Donut", "target": "Tornado", "weight": 8, "shared": ["BRIGHT", "LIQUID", "MANY"]}, {"source": "Drop the Ball", "target": "Penguin", "weight": 8, "shared": ["AIR", "BLACK", "FOOD"]}, {"source": "Drop the Ball", "target": "Split Hairs", "weight": 8, "shared": ["LANGUAGE", "MANY", "MEASURE"]}, {"source": "Loki", "target": "Socrates", "weight": 8, "shared": ["HIDE", "MANY", "MINERAL"]}, {"source": "Loki", "target": "Yo-Yo", "weight": 8, "shared": ["ANIMAL", "BLACK", "BRIGHT"]}, {"source": "Mole", "target": "Tornado", "weight": 8, "shared": ["DARK", "EARTH", "LIQUID"]}, {"source": "Monty Hall Problem", "target": "Steal the Show", "weight": 8, "shared": ["ANIMAL", "BUILDING", "EVENT"]}, {"source": "Monty Hall Problem", "target": "Terracotta Army", "weight": 8, "shared": ["ANIMAL", "BUILDING", "HIDE"]}, {"source": "Penguin", "target": "Tornado", "weight": 8, "shared": ["AIR", "COLD", "EARTH"]}, {"source": "Penguin", "target": "Yo-Yo", "weight": 8, "shared": ["ANIMAL", "BLACK", "FAST"]}, {"source": "Socrates", "target": "Too Many Cooks Spoil the Broth", "weight": 8, "shared": ["FAULT", "LANGUAGE", "LIQUID"]}, {"source": "Too Many Cooks Spoil the Broth", "target": "Tornado", "weight": 8, "shared": ["EVENT", "FAULT", "HOT"]}, {"source": "Anchor", "target": "Cost an Arm and a Leg", "weight": 8, "shared": ["BIG", "HEAVY", "LANGUAGE"]}, {"source": "Bury the Hatchet", "target": "Eye of a Needle", "weight": 8, "shared": ["FAULT", "INSIDE", "LANGUAGE"]}, {"source": "Cost an Arm and a Leg", "target": "Tornado", "weight": 8, "shared": ["BIOLOGY", "BRIGHT", "COMPRESS"]}, {"source": "Hilbert's Grand Hotel", "target": "Mandelbrot Set", "weight": 8, "shared": ["BOUNDARY", "BRIGHT", "EXPAND"]}, {"source": "Hilbert's Grand Hotel", "target": "Yo-Yo", "weight": 8, "shared": ["BRIGHT", "HARD", "MINERAL"]}, {"source": "Smoke and Mirrors", "target": "Tornado", "weight": 8, "shared": ["BRIGHT", "ELECTRICITY", "FAULT"]}, {"source": "Anchor", "target": "Canoe", "weight": 8, "shared": ["FLOAT", "HEAVY", "MINERAL"]}, {"source": "Canoe", "target": "Eye of a Needle", "weight": 8, "shared": ["HOLLOW", "INSIDE", "MEMORY"]}, {"source": "Canoe", "target": "Helicopter", "weight": 8, "shared": ["CELESTIAL", "MACHINE", "MOVE"]}, {"source": "Canoe", "target": "Soup", "weight": 8, "shared": ["CELESTIAL", "FLOW", "HOLLOW"]}, {"source": "Eye of a Needle", "target": "Soup", "weight": 8, "shared": ["DECAY", "HARD", "HOLLOW"]}, {"source": "Helicopter", "target": "Monty Hall Problem", "weight": 8, "shared": ["FIRE", "OBJECT", "ONE"]}, {"source": "Mirage", "target": "Steal the Show", "weight": 8, "shared": ["CELESTIAL", "CODE", "EVENT"]}, {"source": "Plato's Cave", "target": "Steal the Show", "weight": 8, "shared": ["CELESTIAL", "EVENT", "FLAT"]}, {"source": "Boxing Gloves", "target": "Throw in the Towel", "weight": 8, "shared": ["BOUNDARY", "GAME", "LOUD"]}, {"source": "Canoe", "target": "Nebula", "weight": 8, "shared": ["CELESTIAL", "HEAVY", "HOLLOW"]}, {"source": "Canoe", "target": "Yo-Yo", "weight": 8, "shared": ["DARK", "MINERAL", "MOVE"]}, {"source": "Eye of a Needle", "target": "Yo-Yo", "weight": 8, "shared": ["HARD", "MOVE", "ONE"]}, {"source": "Kangaroo", "target": "Yo-Yo", "weight": 8, "shared": ["ANIMAL", "BLACK", "FAST"]}, {"source": "Penguin", "target": "Skis", "weight": 8, "shared": ["ANIMAL", "COLD", "EARTH"]}, {"source": "Kangaroo", "target": "Sushi", "weight": 8, "shared": ["ANIMAL", "BLACK", "INSIDE"]}, {"source": "Anchor", "target": "Steal the Show", "weight": 7, "shared": ["BIG", "LANGUAGE", "MANY"]}, {"source": "Black Hole", "target": "Steal the Show", "weight": 7, "shared": ["BIG", "CELESTIAL", "HARD"]}, {"source": "Bowling Pin", "target": "Donut", "weight": 7, "shared": ["CONNECT", "MANY", "MATH"]}, {"source": "Bowling Pin", "target": "Drop the Ball", "weight": 7, "shared": ["BLACK", "GAME", "MANY"]}, {"source": "Chimera", "target": "Soup", "weight": 7, "shared": ["FLOW", "HOT", "MANY"]}, {"source": "Donut", "target": "Marie Curie", "weight": 7, "shared": ["BRIGHT", "FOOD", "MANY"]}, {"source": "Donut", "target": "Roald Amundsen", "weight": 7, "shared": ["ANIMAL", "GAS", "GREEN"]}, {"source": "Donut", "target": "Split Hairs", "weight": 7, "shared": ["ANIMAL", "BRIGHT", "MANY"]}, {"source": "Drop the Ball", "target": "Loki", "weight": 7, "shared": ["BLACK", "EVENT", "GAME"]}, {"source": "Drop the Ball", "target": "Marie Curie", "weight": 7, "shared": ["FAULT", "FOOD", "MANY"]}, {"source": "Drop the Ball", "target": "Monty Hall Problem", "weight": 7, "shared": ["EVENT", "MANY", "OBJECT"]}, {"source": "Hash Table", "target": "Tornado", "weight": 7, "shared": ["EVENT", "FAST", "MANY"]}, {"source": "Marie Curie", "target": "Rainbow", "weight": 7, "shared": ["BIOLOGY", "BRIGHT", "MANY"]}, {"source": "Marie Curie", "target": "Too Many Cooks Spoil the Broth", "weight": 7, "shared": ["DECAY", "FAULT", "FOOD"]}, {"source": "Mole", "target": "Penguin", "weight": 7, "shared": ["ANIMAL", "EARTH", "GREEN"]}, {"source": "Mole", "target": "Steal the Show", "weight": 7, "shared": ["ANIMAL", "INSIDE", "MANY"]}, {"source": "Mole", "target": "Terracotta Army", "weight": 7, "shared": ["ANIMAL", "EARTH", "GREEN"]}, {"source": "Penguin", "target": "Steal the Show", "weight": 7, "shared": ["ANIMAL", "BIG", "FAST"]}, {"source": "Penguin", "target": "Terracotta Army", "weight": 7, "shared": ["ANIMAL", "BIG", "EARTH"]}, {"source": "Rainbow", "target": "Tornado", "weight": 7, "shared": ["BIOLOGY", "BRIGHT", "EVENT"]}, {"source": "Roald Amundsen", "target": "Steal the Show", "weight": 7, "shared": ["ANIMAL", "ART", "CELESTIAL"]}, {"source": "Roald Amundsen", "target": "Tornado", "weight": 7, "shared": ["CELESTIAL", "COLD", "EARTH"]}, {"source": "Socrates", "target": "Yo-Yo", "weight": 7, "shared": ["DARK", "MANY", "MINERAL"]}, {"source": "Soup", "target": "Steal the Show", "weight": 7, "shared": ["CELESTIAL", "FAST", "HARD"]}, {"source": "Split Hairs", "target": "Yo-Yo", "weight": 7, "shared": ["ANIMAL", "BRIGHT", "MANY"]}, {"source": "Terracotta Army", "target": "Yo-Yo", "weight": 7, "shared": ["ANIMAL", "FLY", "HARD"]}, {"source": "Anchor", "target": "Eye of a Needle", "weight": 7, "shared": ["LANGUAGE", "MUSIC", "OBJECT"]}, {"source": "Bury the Hatchet", "target": "Drop the Ball", "weight": 7, "shared": ["FAULT", "INSIDE", "LANGUAGE"]}, {"source": "Bury the Hatchet", "target": "Steal the Show", "weight": 7, "shared": ["FLAT", "INSIDE", "LANGUAGE"]}, {"source": "Eye of a Needle", "target": "Let Sleeping Dogs Lie", "weight": 7, "shared": ["HARD", "LANGUAGE", "MOVE"]}, {"source": "Eye of a Needle", "target": "Split Hairs", "weight": 7, "shared": ["LANGUAGE", "PERSON", "SHARP"]}, {"source": "Cost an Arm and a Leg", "target": "Holy Grail", "weight": 7, "shared": ["BIOLOGY", "BRIGHT", "MINERAL"]}, {"source": "Cost an Arm and a Leg", "target": "Marie Curie", "weight": 7, "shared": ["BIOLOGY", "BRIGHT", "FOOD"]}, {"source": "Donut", "target": "Nebula", "weight": 7, "shared": ["BRIGHT", "GAS", "HOLLOW"]}, {"source": "Hilbert's Grand Hotel", "target": "Nebula", "weight": 7, "shared": ["AFTER", "BRIGHT", "BUILDING"]}, {"source": "Hilbert's Grand Hotel", "target": "Tornado", "weight": 7, "shared": ["BRIGHT", "LIQUID", "MINERAL"]}, {"source": "Holy Grail", "target": "Loki", "weight": 7, "shared": ["BRIGHT", "GAME", "HOLLOW"]}, {"source": "Holy Grail", "target": "Marie Curie", "weight": 7, "shared": ["BIOLOGY", "BRIGHT", "HEAL"]}, {"source": "Mandelbrot Set", "target": "Steal the Show", "weight": 7, "shared": ["ART", "BRIGHT", "EXPAND"]}, {"source": "Mandelbrot Set", "target": "Yo-Yo", "weight": 7, "shared": ["BRIGHT", "CONNECT", "DARK"]}], "totalGames": 475};
 (function () {
-  const { useState, useCallback, useEffect } = React;
-  const RF = window.ReactFlow;
-  const ReactFlowComp = RF.default || RF.ReactFlow;
-  const Background = RF.Background;
-  const Controls = RF.Controls;
-  const MiniMap = RF.MiniMap;
+  const nodes = GRAPH_DATA.nodes.map(n => Object.assign({}, n));
+  const nodeMap = {};
+  const adj = {};
+  nodes.forEach(n => { nodeMap[n.id] = n; adj[n.id] = {}; });
 
-  // Force-directed conceptual layout: stronger shared-icon edges pull concepts closer
-  const posMap = {};
-  GRAPH_DATA.nodes.forEach((n, idx) => {
-    const angle = (idx / GRAPH_DATA.nodes.length) * Math.PI * 2;
-    posMap[n.id] = { x: Math.cos(angle) * 420, y: Math.sin(angle) * 320 };
+  let maxEdgeWeight = 1;
+  GRAPH_DATA.edges.forEach(e => {
+    if (!adj[e.source] || !adj[e.target]) return;
+    if (e.weight > maxEdgeWeight) maxEdgeWeight = e.weight;
+    adj[e.source][e.target] = e;
+    adj[e.target][e.source] = { source: e.target, target: e.source, weight: e.weight, shared: e.shared };
   });
-  for (let iter = 0; iter < 140; iter++) {
-    const disp = {};
-    GRAPH_DATA.nodes.forEach(n => { disp[n.id] = { x: 0, y: 0 }; });
-    for (let i = 0; i < GRAPH_DATA.nodes.length; i++) {
-      for (let j = i + 1; j < GRAPH_DATA.nodes.length; j++) {
-        const a = GRAPH_DATA.nodes[i].id, b = GRAPH_DATA.nodes[j].id;
-        let dx = posMap[a].x - posMap[b].x, dy = posMap[a].y - posMap[b].y;
-        const d2 = dx * dx + dy * dy + 1;
-        const f = 14000 / d2;
-        disp[a].x += dx * f; disp[a].y += dy * f;
-        disp[b].x -= dx * f; disp[b].y -= dy * f;
-      }
+  nodes.forEach(n => { n.degree = Object.keys(adj[n.id]).length; });
+  document.getElementById("maxEdgeLbl").textContent = maxEdgeWeight;
+
+  let selectedId = null;
+  let filterText = "";
+  let sortMode = "degree";
+  let viewMode = "matrix";
+  let flowRule = "top2";
+  let minEdgeThreshold = 10;
+
+  function edgeColor(w) {
+    if (!w) return "#f5ebd0";
+    const t = Math.min(1, w / maxEdgeWeight);
+    if (t < 0.45) {
+      const k = t / 0.45;
+      return `rgb(${Math.round(245 - 13 * k)}, ${Math.round(235 - 103 * k)}, ${Math.round(208 - 106 * k)})`;
     }
-    GRAPH_DATA.edges.forEach(e => {
-      if (!posMap[e.source] || !posMap[e.target]) return;
-      const dx = posMap[e.target].x - posMap[e.source].x;
-      const dy = posMap[e.target].y - posMap[e.source].y;
-      const pull = 0.018 * (1 + e.weight * 0.65);
-      disp[e.source].x += dx * pull; disp[e.source].y += dy * pull;
-      disp[e.target].x -= dx * pull; disp[e.target].y -= dy * pull;
+    const k = (t - 0.45) / 0.55;
+    return `rgb(${Math.round(232 - 201 * k)}, ${Math.round(132 - 22 * k)}, ${Math.round(102 + 38 * k)})`;
+  }
+
+  function getSortedNodes() {
+    const q = filterText.trim().toLowerCase();
+    const list = nodes.filter(n => !q || n.id.toLowerCase().includes(q));
+    list.sort((a, b) => {
+      if (sortMode === "degree") return (b.degree - a.degree) || (b.weight - a.weight);
+      if (sortMode === "weight") return b.weight - a.weight;
+      if (sortMode === "winrate") return (b.wins / Math.max(1, b.plays)) - (a.wins / Math.max(1, a.plays));
+      return a.id.localeCompare(b.id);
     });
-    const step = 0.65 * (1 - iter / 150);
-    GRAPH_DATA.nodes.forEach(n => {
-      posMap[n.id].x = Math.max(-700, Math.min(700, posMap[n.id].x + Math.max(-45, Math.min(45, disp[n.id].x * step))));
-      posMap[n.id].y = Math.max(-520, Math.min(520, posMap[n.id].y + Math.max(-45, Math.min(45, disp[n.id].y * step))));
+    return list;
+  }
+
+  function updateWeightsJson() {
+    const out = {};
+    nodes.forEach(n => { out[n.id] = Number(n.weight.toFixed(2)); });
+    document.getElementById("weightsJson").textContent = JSON.stringify(out, null, 2);
+  }
+
+  function renderBertViz(id) {
+    const svg = document.getElementById("bertvizSvg");
+    const neighbors = Object.values(adj[id] || {}).sort((a, b) => b.weight - a.weight);
+    const rowH = 22;
+    const h = Math.max(60, neighbors.length * rowH + 14);
+    const w = 310;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.style.height = h + "px";
+
+    if (!neighbors.length) {
+      svg.innerHTML = `<text x="10" y="24" fill="#6b4a2e" font-size="11" font-family="monospace">No shared-icon edges recorded.</text>`;
+      return;
+    }
+
+    const srcY = h / 2;
+    let html = "";
+    neighbors.forEach((e, idx) => {
+      const ty = 12 + idx * rowH;
+      const norm = e.weight / maxEdgeWeight;
+      const strokeW = (1 + norm * 4.2).toFixed(1);
+      const opacity = (0.35 + norm * 0.65).toFixed(2);
+      const targetNode = nodeMap[e.target];
+      const label = e.target.length > 18 ? e.target.slice(0, 17) + "…" : e.target;
+      html += `<path d="M 96 ${srcY} C 142 ${srcY}, 148 ${ty}, 190 ${ty}" fill="none" stroke="#1f6e8c" stroke-width="${strokeW}" stroke-opacity="${opacity}" />`;
+      html += `<text x="166" y="${ty + 3}" fill="#6b4a2e" font-size="8.5" font-family="monospace" text-anchor="middle">w=${e.weight}</text>`;
+      html += `<g class="bv-target" data-id="${e.target.replace(/"/g, "&quot;")}" style="cursor:pointer">`;
+      html += `<rect x="192" y="${ty - 8}" width="114" height="16" rx="4" fill="#e3d2af" stroke="#b89868" />`;
+      html += `<text x="197" y="${ty + 3}" fill="#281a10" font-size="9.5" font-weight="700" font-family="sans-serif">${label} (${targetNode ? targetNode.weight.toFixed(1) : ""})</text>`;
+      html += `</g>`;
+    });
+
+    const srcLabel = id.length > 13 ? id.slice(0, 12) + "…" : id;
+    html += `<rect x="4" y="${srcY - 12}" width="92" height="24" rx="5" fill="#1f6e8c" />`;
+    html += `<text x="50" y="${srcY + 4}" fill="#f5ebd0" font-size="9.5" font-weight="800" text-anchor="middle" font-family="sans-serif">${srcLabel}</text>`;
+    svg.innerHTML = html;
+
+    svg.querySelectorAll(".bv-target").forEach(el => {
+      el.onclick = () => selectConcept(el.getAttribute("data-id"));
     });
   }
 
-  const initialNodes = GRAPH_DATA.nodes.map((n) => {
-    return {
-      id: n.id,
-      position: { x: Math.round(posMap[n.id].x + 500), y: Math.round(posMap[n.id].y + 380) },
-      data: { label: n.id + " (w=" + n.weight.toFixed(2) + ")", raw: n },
-      style: {
-        background: "#f5ebd0",
-        border: "2px solid #8c5826",
-        borderRadius: "8px",
-        color: "#281a10",
-        fontWeight: 700,
-        fontSize: "11px",
-        padding: "6px 8px",
-        boxShadow: "0 2px 6px rgba(40,26,16,0.12)"
-      }
-    };
-  });
-
-  const initialEdges = GRAPH_DATA.edges.map((e, idx) => ({
-    id: "e-" + idx,
-    source: e.source,
-    target: e.target,
-    label: "w=" + e.weight + " (" + e.shared.join(",") + ")",
-    animated: e.weight >= 3,
-    style: { stroke: e.weight >= 3 ? "#1f6e8c" : "#8c5826", strokeWidth: Math.min(4, 1 + e.weight * 0.5) },
-    labelStyle: { fill: "#6b4a2e", fontSize: 9, fontWeight: 700 }
-  }));
-
-  function App() {
-    const [nodes, setNodes, onNodesChange] = RF.useNodesState(initialNodes);
-    const [edges, setEdges, onEdgesChange] = RF.useEdgesState(initialEdges);
-    const [selectedId, setSelectedId] = useState(null);
-
-    const updateSidebar = (nodeList, selId) => {
-      const out = {};
-      nodeList.forEach(n => { out[n.id] = n.data.raw.weight; });
-      document.getElementById("weightsJson").textContent = JSON.stringify(out, null, 2);
-      const sel = nodeList.find(n => n.id === selId);
-      if (sel) {
-        document.getElementById("selPrompt").style.display = "none";
-        document.getElementById("selControls").style.display = "";
-        document.getElementById("selName").textContent = sel.id;
-        document.getElementById("selStats").textContent = "Plays: " + sel.data.raw.plays + " · Wins: " + sel.data.raw.wins;
-        document.getElementById("selWeightVal").textContent = sel.data.raw.weight.toFixed(2);
-        document.getElementById("weightSlider").value = sel.data.raw.weight;
-        document.getElementById("selIcons").innerHTML = sel.data.raw.topIcons.map(ic => '<span class="tag">' + ic + '</span>').join("");
-        const gs = sel.data.raw.guesses || [];
-        document.getElementById("selGuesses").innerHTML = gs.length
-          ? gs.map(g => '<span class="tag" style="border-color:var(--teal)">' + g + '</span>').join("")
-          : '<span class="muted">No spoken guesses recorded yet.</span>';
-      }
-    };
-
-    useEffect(() => { updateSidebar(nodes, selectedId); }, [nodes, selectedId]);
-
-    useEffect(() => {
-      const slider = document.getElementById("weightSlider");
-      slider.oninput = function () {
-        if (!selectedId) return;
-        const val = parseFloat(this.value);
-        setNodes(nds => nds.map(n => {
-          if (n.id !== selectedId) return n;
-          const raw = Object.assign({}, n.data.raw, { weight: val });
-          return Object.assign({}, n, {
-            data: { label: n.id + " (w=" + val.toFixed(2) + ")", raw: raw },
-            style: Object.assign({}, n.style, { borderColor: val >= 1.5 ? "#1f6e8c" : "#8c5826", borderWidth: val >= 1.5 ? "3px" : "2px" })
-          });
-        }));
-      };
-      document.getElementById("copyBtn").onclick = function () {
-        navigator.clipboard && navigator.clipboard.writeText(document.getElementById("weightsJson").textContent);
-        this.textContent = "✓ Copied!";
-        setTimeout(() => { this.textContent = "📋 Copy Weights JSON"; }, 1500);
-      };
-    }, [selectedId]);
-
-    const onNodeClick = useCallback((_, node) => { setSelectedId(node.id); }, []);
-
-    return React.createElement(
-      ReactFlowComp,
-      { nodes, edges, onNodesChange, onEdgesChange, onNodeClick, fitView: true },
-      React.createElement(Background, { color: "#b89868", gap: 18 }),
-      React.createElement(Controls, null),
-      React.createElement(MiniMap, { nodeColor: "#8c5826", maskColor: "rgba(235,220,184,0.6)" })
-    );
+  function selectConcept(id) {
+    selectedId = id;
+    const n = nodeMap[id];
+    if (!n) return;
+    document.getElementById("selPrompt").style.display = "none";
+    document.getElementById("selControls").style.display = "";
+    document.getElementById("selName").textContent = `${n.id} (${n.degree} connections)`;
+    document.getElementById("selStats").textContent = `Plays: ${n.plays} · Wins: ${n.wins} · Win Rate: ${Math.round((n.wins / Math.max(1, n.plays)) * 100)}%`;
+    document.getElementById("selWeightVal").textContent = n.weight.toFixed(2);
+    document.getElementById("weightSlider").value = n.weight;
+    document.getElementById("selIcons").innerHTML = n.topIcons.map(ic => `<span class="tag">${ic}</span>`).join("");
+    const gs = n.guesses || [];
+    document.getElementById("selGuesses").innerHTML = gs.length
+      ? gs.map(g => `<span class="tag" style="border-color:var(--teal)">${g}</span>`).join("")
+      : `<span class="muted">No spoken guesses recorded yet.</span>`;
+    renderBertViz(id);
+    if (viewMode === "matrix") renderMatrix();
+    else renderFlowMap();
   }
 
-  ReactDOM.createRoot(document.getElementById("flowRoot")).render(React.createElement(App));
+  function renderFlowMap() {
+    const svg = document.getElementById("flowSvg");
+    const rect = document.getElementById("flowWrap").getBoundingClientRect();
+    const W = Math.max(760, rect.width || 960);
+    const H = Math.max(540, rect.height || 640);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    const q = filterText.trim().toLowerCase();
+    const visibleNodes = nodes.filter(n => !q || n.id.toLowerCase().includes(q));
+    const visSet = new Set(visibleNodes.map(n => n.id));
+    let strongEdges = [];
+    if (flowRule === "thresh") {
+      strongEdges = GRAPH_DATA.edges.filter(e =>
+        e.weight >= minEdgeThreshold && visSet.has(e.source) && visSet.has(e.target)
+      );
+    } else {
+      const k = flowRule === "top3" ? 3 : 2;
+      const seen = new Set();
+      visibleNodes.forEach(n => {
+        const topK = Object.values(adj[n.id] || {})
+          .filter(e => visSet.has(e.target))
+          .sort((a, b) => b.weight - a.weight)
+          .slice(0, k);
+        topK.forEach(e => {
+          const key = e.source < e.target ? `${e.source}||${e.target}` : `${e.target}||${e.source}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            strongEdges.push(e);
+          }
+        });
+      });
+    }
+
+    // Free-floating force-directed layout on the filtered sparse edges (no rigid rings)
+    const pos = {};
+    visibleNodes.forEach((n, idx) => {
+      const a = (idx / Math.max(1, visibleNodes.length)) * Math.PI * 2;
+      pos[n.id] = {
+        x: W / 2 + Math.cos(a) * Math.min(W, H) * 0.34,
+        y: H / 2 + Math.sin(a) * Math.min(W, H) * 0.34
+      };
+    });
+
+    const deg = {};
+    visibleNodes.forEach(n => { deg[n.id] = 0; });
+    strongEdges.forEach(e => { deg[e.source]++; deg[e.target]++; });
+
+    // Attraction rate & anti-attraction weight determine target distance
+    const pairEdge = {};
+    strongEdges.forEach(e => {
+      pairEdge[`${e.source}||${e.target}`] = e.weight;
+      pairEdge[`${e.target}||${e.source}`] = e.weight;
+    });
+
+    for (let iter = 0; iter < 130; iter++) {
+      const disp = {};
+      visibleNodes.forEach(n => { disp[n.id] = { x: 0, y: 0 }; });
+      for (let i = 0; i < visibleNodes.length; i++) {
+        for (let j = i + 1; j < visibleNodes.length; j++) {
+          const na = visibleNodes[i], nb = visibleNodes[j];
+          const a = na.id, b = nb.id;
+          let dx = pos[a].x - pos[b].x, dy = pos[a].y - pos[b].y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          const ew = pairEdge[`${a}||${b}`] || 0;
+          const attrRate = ew / maxEdgeWeight; // 0..1 attraction rate
+          const antiAttr = (1 - attrRate) * ((na.weight + nb.weight) * 0.5); // anti-attraction weight
+          const rep = (3600 * (0.4 + antiAttr)) / (dist * dist + 1);
+          disp[a].x += (dx / dist) * rep * dist * 0.08;
+          disp[a].y += (dy / dist) * rep * dist * 0.08;
+          disp[b].x -= (dx / dist) * rep * dist * 0.08;
+          disp[b].y -= (dy / dist) * rep * dist * 0.08;
+        }
+      }
+      strongEdges.forEach(e => {
+        const na = nodeMap[e.source], nb = nodeMap[e.target];
+        const a = pos[e.source], b = pos[e.target];
+        if (!a || !b || !na || !nb) return;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        const attrRate = (e.weight / maxEdgeWeight) * Math.sqrt(na.weight * nb.weight);
+        const targetDist = 65 + (1 - Math.min(1, attrRate / 1.5)) * 150;
+        const force = (dist - targetDist) * 0.045 * (0.5 + attrRate);
+        disp[e.source].x += (dx / dist) * force;
+        disp[e.source].y += (dy / dist) * force;
+        disp[e.target].x -= (dx / dist) * force;
+        disp[e.target].y -= (dy / dist) * force;
+      });
+      const step = 0.55 * (1 - iter / 140);
+      visibleNodes.forEach(n => {
+        const gx = (W / 2 - pos[n.id].x) * 0.014;
+        const gy = (H / 2 - pos[n.id].y) * 0.014;
+        pos[n.id].x = Math.max(60, Math.min(W - 60, pos[n.id].x + Math.max(-24, Math.min(24, (disp[n.id].x + gx) * step))));
+        pos[n.id].y = Math.max(28, Math.min(H - 28, pos[n.id].y + Math.max(-24, Math.min(24, (disp[n.id].y + gy) * step))));
+      });
+    }
+
+    let html = "";
+
+    // Draw only strong edges
+    strongEdges.forEach(e => {
+      const a = pos[e.source], b = pos[e.target];
+      if (!a || !b) return;
+      const isSel = selectedId && (e.source === selectedId || e.target === selectedId);
+      const norm = (e.weight - minEdgeThreshold + 1) / (maxEdgeWeight - minEdgeThreshold + 1);
+      const sw = isSel ? 3.2 : (1.2 + norm * 2.4).toFixed(1);
+      const stroke = isSel ? "#1f6e8c" : "#8c5826";
+      const op = isSel ? 0.95 : (0.35 + norm * 0.45).toFixed(2);
+      html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="${sw}" stroke-opacity="${op}" />`;
+      if (isSel || e.weight >= 12) {
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        html += `<text x="${mx}" y="${my - 3}" fill="#281a10" font-size="8.5" font-family="monospace" font-weight="700" text-anchor="middle">${e.weight}</text>`;
+      }
+    });
+
+    // Draw nodes
+    visibleNodes.forEach(n => {
+      const p = pos[n.id];
+      if (!p) return;
+      const isSel = n.id === selectedId;
+      const label = n.id.length > 16 ? n.id.slice(0, 15) + "…" : n.id;
+      const bw = Math.max(66, label.length * 6.2 + 14);
+      html += `<g class="fm-node" data-id="${n.id.replace(/"/g, "&quot;")}" style="cursor:pointer">`;
+      html += `<rect x="${p.x - bw / 2}" y="${p.y - 11}" width="${bw}" height="22" rx="6" fill="${isSel ? "#1f6e8c" : "#f5ebd0"}" stroke="${isSel ? "#281a10" : "#8c5826"}" stroke-width="${isSel ? 2.2 : 1.5}" />`;
+      html += `<text x="${p.x}" y="${p.y + 3}" fill="${isSel ? "#f5ebd0" : "#281a10"}" font-size="9.5" font-weight="700" font-family="sans-serif" text-anchor="middle">${label}</text>`;
+      html += `</g>`;
+    });
+
+    svg.innerHTML = html;
+    svg.querySelectorAll(".fm-node").forEach(el => {
+      el.onclick = () => selectConcept(el.getAttribute("data-id"));
+    });
+  }
+
+  function renderMatrix() {
+    const list = getSortedNodes();
+    const wrap = document.getElementById("matrixScroll");
+    const tooltip = document.getElementById("matrixTooltip");
+    const tbl = document.createElement("table");
+    tbl.className = "matrix";
+
+    const thead = document.createElement("thead");
+    const htr = document.createElement("tr");
+    const corner = document.createElement("th");
+    corner.className = "corner";
+    corner.textContent = `${list.length}×${list.length}`;
+    htr.appendChild(corner);
+
+    list.forEach((col, cIdx) => {
+      const th = document.createElement("th");
+      th.className = "col-hdr" + (col.id === selectedId ? " active-hdr" : "");
+      th.dataset.col = cIdx;
+      const div = document.createElement("div");
+      div.textContent = col.id;
+      th.appendChild(div);
+      th.onclick = () => selectConcept(col.id);
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    list.forEach((row, rIdx) => {
+      const tr = document.createElement("tr");
+      const rth = document.createElement("th");
+      rth.className = "row-hdr" + (row.id === selectedId ? " active-hdr" : "");
+      rth.dataset.row = rIdx;
+      rth.textContent = row.id;
+      rth.onclick = () => selectConcept(row.id);
+      tr.appendChild(rth);
+
+      list.forEach((col, cIdx) => {
+        const td = document.createElement("td");
+        td.className = "cell";
+        td.dataset.row = rIdx;
+        td.dataset.col = cIdx;
+        if (row.id === col.id) {
+          td.classList.add("diag");
+          td.style.background = "#e3d2af";
+          td.textContent = row.weight.toFixed(1);
+          td.onclick = () => selectConcept(row.id);
+        } else {
+          const edge = adj[row.id][col.id];
+          const w = edge ? edge.weight : 0;
+          td.style.background = edgeColor(w);
+          td.onclick = () => selectConcept(row.id);
+          td.onmouseenter = (ev) => {
+            tooltip.style.display = "block";
+            tooltip.innerHTML = edge
+              ? `<b>${row.id} ↔ ${col.id}</b><br>Edge Weight: <b>${w}</b><br>Shared: ${edge.shared.join(", ")}`
+              : `<b>${row.id} ↔ ${col.id}</b><br>No direct shared-icon edge`;
+          };
+        }
+        td.onmousemove = (ev) => {
+          tooltip.style.left = Math.min(window.innerWidth - 290, ev.clientX + 14) + "px";
+          tooltip.style.top = Math.min(window.innerHeight - 90, ev.clientY + 14) + "px";
+        };
+        td.onmouseleave = () => { tooltip.style.display = "none"; };
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    wrap.innerHTML = "";
+    wrap.appendChild(tbl);
+  }
+
+  document.getElementById("tabMatrix").onclick = function () {
+    viewMode = "matrix";
+    this.classList.add("active");
+    document.getElementById("tabFlow").classList.remove("active");
+    document.getElementById("matrixScroll").style.display = "";
+    document.getElementById("flowWrap").style.display = "none";
+    document.getElementById("sortSelect").style.display = "";
+    document.getElementById("matrixLegend").style.display = "flex";
+    document.getElementById("threshWrap").style.display = "none";
+    renderMatrix();
+  };
+  document.getElementById("tabFlow").onclick = function () {
+    viewMode = "flow";
+    this.classList.add("active");
+    document.getElementById("tabMatrix").classList.remove("active");
+    document.getElementById("matrixScroll").style.display = "none";
+    document.getElementById("flowWrap").style.display = "block";
+    document.getElementById("sortSelect").style.display = "none";
+    document.getElementById("matrixLegend").style.display = "none";
+    document.getElementById("threshWrap").style.display = "flex";
+    renderFlowMap();
+  };
+  document.getElementById("flowRuleSelect").onchange = function () {
+    flowRule = this.value;
+    document.getElementById("threshControls").style.display = flowRule === "thresh" ? "flex" : "none";
+    renderFlowMap();
+  };
+  document.getElementById("threshSlider").oninput = function () {
+    minEdgeThreshold = parseInt(this.value, 10);
+    document.getElementById("threshVal").textContent = minEdgeThreshold;
+    renderFlowMap();
+  };
+  document.getElementById("filterInput").oninput = function () {
+    filterText = this.value;
+    if (viewMode === "matrix") renderMatrix();
+    else renderFlowMap();
+  };
+  document.getElementById("sortSelect").onchange = function () {
+    sortMode = this.value;
+    renderMatrix();
+  };
+  document.getElementById("weightSlider").oninput = function () {
+    if (!selectedId || !nodeMap[selectedId]) return;
+    const val = parseFloat(this.value);
+    nodeMap[selectedId].weight = val;
+    document.getElementById("selWeightVal").textContent = val.toFixed(2);
+    updateWeightsJson();
+    renderBertViz(selectedId);
+    if (viewMode === "matrix") renderMatrix();
+    else renderFlowMap();
+  };
+  document.getElementById("copyBtn").onclick = function () {
+    navigator.clipboard && navigator.clipboard.writeText(document.getElementById("weightsJson").textContent);
+    this.textContent = "✓ Copied!";
+    setTimeout(() => { this.textContent = "📋 Copy Weights JSON"; }, 1500);
+  };
+
+  updateWeightsJson();
+  renderMatrix();
+  if (nodes.length) {
+    const topHub = getSortedNodes()[0];
+    if (topHub) selectConcept(topHub.id);
+  }
 })();
 </script>
 </body>
