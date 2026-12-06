@@ -1,0 +1,127 @@
+{
+  "schema": "psc-102-zero-shot-benchmark-v1",
+  "elapsed_sec": 13.335,
+  "rounds_trained_on_440_split": 2400,
+  "zero_leakage_audit": {
+    "train_concepts": 440,
+    "unseen_test_concepts": 110,
+    "split_overlap": 0,
+    "unseen_strings_in_weights": 0,
+    "total_shared_float_params": 1031,
+    "2bit_packed_bytes": 258,
+    "zero_leakage_verified": true
+  },
+  "specialist_hyperplane_orthogonality": {
+    "mean_pairwise_abs_cosine": 0.00759,
+    "max_pairwise_abs_cosine": 0.01751
+  },
+  "learned_head_weights_sample_rtx": {
+    "modal_saturation_w0": 0.05092,
+    "idf_specificity_w1": 0.23699,
+    "target_relevance_w2": 0.31856
+  },
+  "learned_clique_self_attention": {
+    "weights_6d": [
+      4.02874,
+      2.19936,
+      0.08634,
+      1.05391,
+      -5.57655,
+      4.95046
+    ],
+    "calibrated_pass_theta": 0.4124
+  },
+  "unseen_110_test_ablation": {
+    "stage0_untrained_clean_unseen": {
+      "concepts_evaluated": 110,
+      "solve_rate": 0.0545,
+      "pass_rate": 0.5364,
+      "wrong_rate": 0.4091,
+      "collision_rate": 0.8091,
+      "avg_surviving_clues": 0.955,
+      "avg_13card_deck_score": 0.5,
+      "burned_cards_20decks": 57,
+      "traitor_detection_rate": null
+    },
+    "stage0_untrained_taboo1_plus_traitor": {
+      "concepts_evaluated": 110,
+      "solve_rate": 0.0,
+      "pass_rate": 0.0,
+      "wrong_rate": 1.0,
+      "collision_rate": 0.7291,
+      "avg_surviving_clues": 1.355,
+      "avg_13card_deck_score": 0.0,
+      "burned_cards_20decks": 120,
+      "traitor_detection_rate": 0.0
+    },
+    "stage1_trained_zero_shot_clean": {
+      "concepts_evaluated": 110,
+      "solve_rate": 0.9273,
+      "pass_rate": 0.0455,
+      "wrong_rate": 0.0273,
+      "collision_rate": 0.2345,
+      "avg_surviving_clues": 3.827,
+      "avg_13card_deck_score": 11.5,
+      "burned_cards_20decks": 7,
+      "traitor_detection_rate": null
+    },
+    "stage2_trained_zero_shot_taboo_depth1": {
+      "concepts_evaluated": 110,
+      "solve_rate": 0.8545,
+      "pass_rate": 0.1,
+      "wrong_rate": 0.0455,
+      "collision_rate": 0.3273,
+      "avg_surviving_clues": 3.364,
+      "avg_13card_deck_score": 10.55,
+      "burned_cards_20decks": 7,
+      "traitor_detection_rate": null
+    },
+    "stage2_trained_zero_shot_taboo_depth2": {
+      "concepts_evaluated": 110,
+      "solve_rate": 0.7636,
+      "pass_rate": 0.1818,
+      "wrong_rate": 0.0545,
+      "collision_rate": 0.4127,
+      "avg_surviving_clues": 2.936,
+      "avg_13card_deck_score": 10.0,
+      "burned_cards_20decks": 7,
+      "traitor_detection_rate": null
+    },
+    "stage3a_taboo1_plus_traitor_NO_clique_attn": {
+      "concepts_evaluated": 110,
+      "solve_rate": 0.8273,
+      "pass_rate": 0.0909,
+      "wrong_rate": 0.0818,
+      "collision_rate": 0.2091,
+      "avg_surviving_clues": 3.955,
+      "avg_13card_deck_score": 9.3,
+      "burned_cards_20decks": 25,
+      "traitor_detection_rate": 0.0
+    },
+    "stage3b_taboo1_plus_traitor_WITH_clique_attn": {
+      "concepts_evaluated": 110,
+      "solve_rate": 0.8182,
+      "pass_rate": 0.1182,
+      "wrong_rate": 0.0636,
+      "collision_rate": 0.2091,
+      "avg_surviving_clues": 3.955,
+      "avg_13card_deck_score": 9.0,
+      "burned_cards_20decks": 24,
+      "traitor_detection_rate": 0.7909
+    }
+  },
+  "external_flashcard_transfer": {
+    "external_flashcards_tested": 52,
+    "source": "data/psc_project_flashcards.csv",
+    "untrained_collision_rate": 0.8038,
+    "untrained_surviving_clues": 0.981,
+    "zero_shot_trained_collision_rate": 0.2192,
+    "zero_shot_trained_surviving_clues": 3.904
+  },
+  "phi1_2bit_pack": {
+    "pack_bytes": 592,
+    "cards_mined": 9,
+    "vault_synced": true,
+    "pack_sha256": "a45472a40d7d249383f1a81528a09703ff902d2d11f9e457f4a4637a7879eaba"
+  }
+}

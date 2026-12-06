@@ -87,6 +87,7 @@ Before waking up any GPU, a tiny Python rule checker inspects your prompt in **8
 | **990-Concept Blind Symbol Game (`PSC-96`)** | **`95.96%` (`950 / 990`)** (`72.32%` start) | Zero shared scripts; minted `950` 2-bit `PHI1` cards |
 | **550-Word Anti-Collision Swarm (`PSC-100`)** | **`13.00 / 13`** (`0.0%` det. / `9.6%` noisy dupes) | Escaped `72.37%` duplicate mode collapse; `550` `PHI1` cards |
 | **240-Clause Word-Tile Sequencer (`PSC-101`)** | **`100.0%` (`240 / 240`)** (`43.75%` BoW cap) | Solved `75%` identical-word inversions & `NOT`; `240` `PHI1` cards |
+| **110-Word Unseen Zero-Shot + Impostor Sieve (`PSC-102`)** | **`92.73%` unseen** (`5.45%` start) • **`79.09%` traitor catch** | `592 B` shared 2-bit matrix (`0` word keys); `85.5%`/`76.4%` under *Taboo* bans |
 
 *Honest note on limitations:* The gateway sieve is essential—raw, unsieved calls to the legacy hub endpoint can still emit template code on some prompts, and the `3.31 µs` Kimi IMCI figure is a projected native vector-kernel timing alongside the measured Python reference run.
 

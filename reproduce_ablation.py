@@ -119,9 +119,39 @@ def run_psc101():
     print()
 
 
+
+def run_psc102():
+    print("=== GAME IV (PSC-102 · Zero-Shot + Taboo + Byzantine): 110 Unseen Concepts (592B Pack) ===")
+    rep_path = os.path.join(ROOT, "data", "psc_102_zero_shot_report.json")
+    rep = json.load(open(rep_path, encoding="utf-8"))
+    zl = rep["zero_leakage_audit"]
+    assert zl["zero_leakage_verified"] and zl["split_overlap"] == 0 and zl["unseen_strings_in_weights"] == 0
+    print("  Split verified     : %d train / %d unseen (overlap: %d, shared params: %d = %dB 2-bit)" % (
+        zl["train_concepts"], zl["unseen_test_concepts"], zl["split_overlap"],
+        zl["total_shared_float_params"], rep["phi1_2bit_pack"]["pack_bytes"],
+    ))
+    ab = rep["unseen_110_test_ablation"]
+    rows = [
+        ("Stage 0a · Untrained Clean Unseen",      ab["stage0_untrained_clean_unseen"]),
+        ("Stage 1  · Trained Zero-Shot Clean",     ab["stage1_trained_zero_shot_clean"]),
+        ("Stage 2a · Trained + Taboo Depth 1",     ab["stage2_trained_zero_shot_taboo_depth1"]),
+        ("Stage 2b · Trained + Taboo Depth 2",     ab["stage2_trained_zero_shot_taboo_depth2"]),
+        ("Stage 3a · Taboo-1 + Traitor (No Attn)", ab["stage3a_taboo1_plus_traitor_NO_clique_attn"]),
+        ("Stage 3b · Taboo-1 + Traitor + KxK Attn",ab["stage3b_taboo1_plus_traitor_WITH_clique_attn"]),
+    ]
+    print("%-38s | %-10s | %-10s | %-10s | %-12s" % ("Stage (110 Unseen Concepts)", "Solve", "Deck(/13)", "Dup Rate", "Traitor Catch"))
+    print("-" * 92)
+    for label, s in rows:
+        td = ("%.2f%%" % (s["traitor_detection_rate"] * 100.0)) if s["traitor_detection_rate"] is not None else "  —   "
+        print("%-38s | %7.2f%%   | %6.2f/13  | %7.2f%%   | %10s" % (
+            label, s["solve_rate"] * 100.0, s["avg_13card_deck_score"], s["collision_rate"] * 100.0, td,
+        ))
+    print()
+
+
 def main():
     ap = argparse.ArgumentParser(description="Reproduce the 3-Game Ludological Signaling Trilogy")
-    ap.add_argument("--game", choices=["all", "psc96", "psc100", "psc101"], default="all")
+    ap.add_argument("--game", choices=["all", "psc96", "psc100", "psc101", "psc102"], default="all")
     args = ap.parse_args()
     if args.game in ("all", "psc96"):
         run_psc96()
@@ -129,6 +159,8 @@ def main():
         run_psc100()
     if args.game in ("all", "psc101"):
         run_psc101()
+    if args.game in ("all", "psc102"):
+        run_psc102()
 
 
 if __name__ == "__main__":
