@@ -1,0 +1,129 @@
+{
+  "ticket": "PSC-103",
+  "title": "Dialect Emergent Codebook Drift, Face-Card Audit Interrupts & Lexicon Fold (Act V)",
+  "elapsed_s": 10.716,
+  "epistemic_split": {
+    "train_concepts": 440,
+    "unseen_test_concepts": 110,
+    "word_overlap": 0,
+    "aspects_total": 5,
+    "age2_drifted_aspects": [
+      "physics_space",
+      "history_culture",
+      "tools_everyday"
+    ],
+    "age3_retired_aspects": [
+      "history_culture",
+      "tools_everyday"
+    ],
+    "face_card_interrupt_rate": 0.3077
+  },
+  "pack_2bit": {
+    "pack_path": "data/psc_103_dialect_2bit.bin",
+    "total_bytes": 912,
+    "num_64b_cards": 14,
+    "header_magic": "PHI1",
+    "sha256": "f838efc11c15742cfc6ee087cf3e42bcc507d63a365513fb8dbd04114ee02452",
+    "vault_mirrored": true
+  },
+  "ablation": {
+    "age1_isolation_genesis": {
+      "age": 1,
+      "allow_fold": true,
+      "unseen_concepts_tested": 110,
+      "solve_rate_honest": 0.9273,
+      "raw_solve_count": 102,
+      "mean_13card_score": 11.55,
+      "collision_rate": 0.4273,
+      "dead_slang_bleed_rate": 0.0,
+      "face_card_interrupts": 32,
+      "clean_audit_refusals": 0,
+      "false_assertion_rate_on_interrupts": 0.0
+    },
+    "age2_drift_frozen_static": {
+      "age": 2,
+      "allow_fold": false,
+      "unseen_concepts_tested": 110,
+      "solve_rate_honest": 0.4182,
+      "raw_solve_count": 46,
+      "mean_13card_score": 3.4,
+      "collision_rate": 0.7236,
+      "dead_slang_bleed_rate": 0.0,
+      "face_card_interrupts": 32,
+      "clean_audit_refusals": 0,
+      "false_assertion_rate_on_interrupts": 0.0
+    },
+    "age2_drift_adapted_lvq": {
+      "age": 2,
+      "allow_fold": true,
+      "unseen_concepts_tested": 110,
+      "solve_rate_honest": 0.9273,
+      "raw_solve_count": 102,
+      "mean_13card_score": 11.3,
+      "collision_rate": 0.44,
+      "dead_slang_bleed_rate": 0.0,
+      "face_card_interrupts": 32,
+      "clean_audit_refusals": 0,
+      "false_assertion_rate_on_interrupts": 0.0
+    },
+    "age3_sticky_unfolded": {
+      "age": 3,
+      "allow_fold": false,
+      "unseen_concepts_tested": 110,
+      "solve_rate_honest": 0.3085,
+      "raw_solve_count": 29,
+      "mean_13card_score": 2.2,
+      "collision_rate": 0.7218,
+      "dead_slang_bleed_rate": 0.4,
+      "face_card_interrupts": 32,
+      "clean_audit_refusals": 0,
+      "false_assertion_rate_on_interrupts": 0.7812
+    },
+    "age3_folded": {
+      "age": 3,
+      "allow_fold": true,
+      "unseen_concepts_tested": 110,
+      "solve_rate_honest": 0.9149,
+      "raw_solve_count": 86,
+      "mean_13card_score": 10.6,
+      "collision_rate": 0.4745,
+      "dead_slang_bleed_rate": 0.0,
+      "face_card_interrupts": 32,
+      "clean_audit_refusals": 16,
+      "false_assertion_rate_on_interrupts": 0.0
+    }
+  },
+  "four_chassis_telemetry": {
+    "executed_live": true,
+    "tang_nano_9k_rog": {
+      "online": true,
+      "bitstream": "P:NNUE104",
+      "hardware_fold_ack": "F:94",
+      "zobrist_hash_hex": "12e7",
+      "tt_hit": true,
+      "tt_cycles": 5,
+      "tt_latency_us": 0.185
+    },
+    "gmktec_xeon_phi_2": {
+      "online": true,
+      "endpoint": "http://cluster-vip.local:9091",
+      "audit_probe": "solve x^2 - 9x + 20 = 0",
+      "audit_reply": "Two real roots: x = 5, x = 4 (discriminant = 1)",
+      "rtt_ms": 18.97
+    },
+    "t2_dual_tesla_m40": {
+      "online": true,
+      "endpoint": "http://mesh-node.local:9091",
+      "vram_total_mb": 47616,
+      "hydrated_deck": "deck_hermetic_axiomatic_sss",
+      "rtt_ms": 11.97
+    },
+    "m1_pro_unified_32gb": {
+      "online": true,
+      "endpoint": "http://mesh-node.local:9092",
+      "stored": true,
+      "cache_entries": 232,
+      "rtt_ms": 74.35
+    }
+  }
+}

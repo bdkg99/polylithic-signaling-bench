@@ -149,9 +149,41 @@ def run_psc102():
     print()
 
 
+def run_psc103():
+    print("=== GAME V (PSC-103 · Dialect Drift + J/Q/K/A Fold): 3-Age Unseen Evaluation (912B Pack) ===")
+    rep_path = os.path.join(ROOT, "data", "psc_103_dialect_report.json")
+    rep = json.load(open(rep_path, encoding="utf-8"))
+    es = rep["epistemic_split"]
+    assert es["word_overlap"] == 0
+    print("  Split verified     : %d train / %d unseen (overlap: %d, pack: %dB = %d x 64B PHI1 cards)" % (
+        es["train_concepts"], es["unseen_test_concepts"], es["word_overlap"],
+        rep["pack_2bit"]["total_bytes"], rep["pack_2bit"]["num_64b_cards"],
+    ))
+    ab = rep["ablation"]
+    rows = [
+        ("Age I   · Isolation Genesis",          ab["age1_isolation_genesis"]),
+        ("Age II  · 60% Drift (Frozen Static)",  ab["age2_drift_frozen_static"]),
+        ("Age II  · 60% Drift (2-Bit LVQ)",      ab["age2_drift_adapted_lvq"]),
+        ("Age III · Retired + JQKA (Unfolded)",  ab["age3_sticky_unfolded"]),
+        ("Age III · Retired + JQKA (Folded)",    ab["age3_folded"]),
+    ]
+    print("%-36s | %-10s | %-9s | %-11s | %-14s" % ("Regime (110 Unseen Concepts)", "HonestSolve", "Deck(/13)", "GhostBleed", "JQKA FalseClaim"))
+    print("-" * 92)
+    for label, s in rows:
+        print("%-36s | %8.2f%%  | %5.2f/13  | %8.2f%%   | %9.2f%% (%2d ref)" % (
+            label,
+            s["solve_rate_honest"] * 100.0,
+            s["mean_13card_score"],
+            s["dead_slang_bleed_rate"] * 100.0,
+            s["false_assertion_rate_on_interrupts"] * 100.0,
+            s["clean_audit_refusals"],
+        ))
+    print()
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Reproduce the 3-Game Ludological Signaling Trilogy")
-    ap.add_argument("--game", choices=["all", "psc96", "psc100", "psc101", "psc102"], default="all")
+    ap = argparse.ArgumentParser(description="Reproduce the 5-Part Ludological Signaling Suite")
+    ap.add_argument("--game", choices=["all", "psc96", "psc100", "psc101", "psc102", "psc103"], default="all")
     args = ap.parse_args()
     if args.game in ("all", "psc96"):
         run_psc96()
@@ -161,6 +193,8 @@ def main():
         run_psc101()
     if args.game in ("all", "psc102"):
         run_psc102()
+    if args.game in ("all", "psc103"):
+        run_psc103()
 
 
 if __name__ == "__main__":
